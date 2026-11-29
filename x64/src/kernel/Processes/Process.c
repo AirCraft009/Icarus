@@ -53,6 +53,18 @@ pcb_t * init_process
         PT_WRITEABLE
     );
 
+    // map 1 page for the syscall stack
+    // get's expanded to 4 if used
+    //TODO replace with reserved virt mem that is allocated on #PF
+    thread_map
+    (
+        thread,
+        ALIGN_DOWN(ALIGN_DOWN(SYSCALL_STACK, 16), DEFAULT_PAGE_SIZE),       // align to bottom of 16 byte aligned stack page
+        1,
+        DEFAULT_PAGE,
+        PT_WRITEABLE
+    );
+
     pcb_t * pcb = Imalloc(sizeof(pcb_t));
     if (!pcb) {
         free(thread);
@@ -67,6 +79,7 @@ pcb_t * init_process
         free(pcb);
         return NULL;
     }
+    thread->state = THREAD_NEW;
     thread_ptr->tcb = thread;
     thread_ptr->next_tcb = NULL;
     pcb->process_threads = thread_ptr;

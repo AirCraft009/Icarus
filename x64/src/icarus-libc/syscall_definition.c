@@ -4,7 +4,6 @@
 #include "syscall_definition.h"
 #include "icarus-libc/stdlib.h"
 #include <stdint.h>
-
 #include "kernel/util/shellio.h"
 
 static inline long icarus_syscall5(uint64_t number, uint64_t first, uint64_t second, uint64_t third, uint64_t fourth, uint64_t fifth)

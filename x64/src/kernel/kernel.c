@@ -95,10 +95,10 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     pcb_t * b =  load_elf((elf_header_t *) data, 0, false, 109);
 
     create_vga_point();
+    keyboard_ps2_init();
 
     __asm__ volatile ("sti");
-    keyboard_ps2_init();
-    scheduler_start(70);
+    scheduler_start(1000);
 
 
 

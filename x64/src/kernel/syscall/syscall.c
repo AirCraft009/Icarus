@@ -14,6 +14,7 @@
 #include "kernel/syscall/core_information_table.h"
 #include "kernel/util/shellio.h"
 
+
 extern void syscall_entry(void);
 static lcore_ktable_t * ktable;
 
@@ -21,9 +22,6 @@ static lcore_ktable_t * ktable;
  * initialises syscalls and the nec MSR regs for one core
  */
 int syscall_init() {
-    // temporary syscall initstack
-    // shared between all process so first syscall can load
-    void * sys_init_stack = Imalloc(DEFAULT_PAGE_SIZE);
     //read and patch instead of directly writing EFER.SCE as it can lead to an invalid 
     uint64_t efer = rmsr(MSR_EFER);
     efer |= 1ULL;                  // EFER.SCE
@@ -36,14 +34,14 @@ int syscall_init() {
     wrmsr(MSR_STAR, (0x10ULL << 48) | (0x08ULL << 32));     // cs selector = 0x8; ss = 0x10;
     wrmsr(MSR_LSTAR, (uint64_t) syscall_entry);                                  // entry point for the syscall
     wrmsr(MSR_FMASK, 0x2);                                  // disable IF flags so that syscall isn't interrupted
-    wrmsr(MSR_GSBASE, 0x0);                                 // GSBASE for the usr can be 0 on init per core
+    wrmsr(MSR_GSBASE, 0x10);                                 // GSBASE for the usr can be 0 on init per core
     wrmsr(MSR_FSBASE, 0x0);                                 // TODO: IMPLEMENT PER THREAD LEAVE EMPTY FOR NOW
 
     //KERNEL GSBASE
     // has scratch space & holds kernel rsp and usr rsp on syscall
     ktable = Imalloc(sizeof(lcore_ktable_t));
     ktable->selfPointer = (uint64_t)ktable;
-    ktable->kernelStackTop = ((uint64_t) sys_init_stack) & ~0xFULL;
+    ktable->kernelStackTop = ALIGN_DOWN(SYSCALL_STACK, 16);
     wrmsr(MSR_KernelGSBase, ktable->selfPointer);
     return 0;
 }
@@ -75,27 +73,27 @@ int syscall_check_init() {
             SYSCALL_STACK_BOTTOM       // check if the syscall stack unique to each process is set up.
         )
     ){
-        struct_page_t * pt = ialloc_frames(SYSCALL_STACK_PAGE_COUNT, SYSCALL_STACK_PAGE_SIZE);
+        // page one less bc 1 page is paged per process anyways
+        struct_page_t * pt = ialloc_frames(SYSCALL_STACK_PAGE_COUNT, SYSCALL_STACK_PAGE_SIZE-1);
         if (pt == (void *) FRAME_ALLOC_FAILED)
             return -1;
 
-        for (int i = 0; i < pt->page_count; i++) {
+        for (int i = 1; i <= pt->page_count; i++) {
+            uint64_t stack_addr = (SYSCALL_STACK - i * PAGE_TYPE_TO_SIZE(SYSCALL_STACK_PAGE_SIZE));
             page_in
             (
                 pml4,
-                (void *) SYSCALL_STACK_BOTTOM + i * PAGE_TYPE_TO_SIZE(SYSCALL_STACK_PAGE_SIZE),
+                (void *) ALIGN_DOWN(stack_addr, PAGE_TYPE_TO_SIZE(SYSCALL_STACK_PAGE_SIZE)),
                  (void *) pt->page_addr[i],
                 PAGE_TYPE_TO_SIZE(SYSCALL_STACK_PAGE_SIZE),
                 PT_WRITEABLE
             );
         }
-        ktable->kernelStackTop = ((uint64_t) SYSCALL_STACK) & ~0xFULL;
     }
     return 0;
 }
 
 long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
-
     if (syscall_check_init() != 0)
         return 0x100;
 

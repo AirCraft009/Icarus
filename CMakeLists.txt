@@ -77,8 +77,6 @@ add_executable(Icarus_kernel
         x64/src/kernel/util/Files/elf.c
         x64/include/kernel/util/Files/elf.h
         x64/include/assert.h
-        process_management.c
-        process_management.h
         x64/src/kernel/util/hash_table.c
         x64/include/kernel/util/hash_table.h
         x64/src/kernel/Datapoints/Datapoint.c
