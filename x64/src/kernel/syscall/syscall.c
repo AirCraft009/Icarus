@@ -43,6 +43,7 @@ int syscall_init() {
     ktable->selfPointer = (uint64_t)ktable;
     ktable->kernelStackTop = ALIGN_DOWN(SYSCALL_STACK, 16);
     wrmsr(MSR_KernelGSBase, ktable->selfPointer);
+    asm volatile ("swapgs");
     return 0;
 }
 

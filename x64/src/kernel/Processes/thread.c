@@ -57,8 +57,8 @@ void thread_new_init(tcb_t * thread) {
     thread->registers.psp.rflags = 0x202;              // default value bit 1 reserved always(1); bit 9 allow interrupts
     thread->registers.psp.rip = thread->code_start;
     thread->registers.psp.rsp = THREAD_STACK_VIRT_ADDR;
-    thread->registers.psp.cs = thread->privileged? 0x08 : 0x23;
-    thread->registers.psp.ss = thread->privileged? 0x10 : 0x1b;
+    thread->registers.psp.cs = thread->privileged? KERNEL_CS : USER_CS;
+    thread->registers.psp.ss = thread->privileged? KERNEL_SS : USER_SS;
 }
 
 

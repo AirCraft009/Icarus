@@ -90,6 +90,8 @@ typedef struct THREAD_CONTROL_BLOCK {
     void * fs_base;                 // TODO: implement fs for per thread local storage
     thread_mem_info mem_info;
 
+    bool swapgs;
+
     // Accounting
     uint64_t cpu_time_used;
     uint64_t arrival_time;     // Time process was created

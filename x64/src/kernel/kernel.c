@@ -98,7 +98,7 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     keyboard_ps2_init();
 
     __asm__ volatile ("sti");
-    scheduler_start(1000);
+    scheduler_start(30);
 
 
 

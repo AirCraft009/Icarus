@@ -23,6 +23,9 @@ _switch_threads:
     ;
     ; : 184 bytes
     ; uint64_t page_table (phys addr)
+    ;
+    ; : 232 bytes
+    ;  bool swapgs
 
     ; switch the page-table this means iretq is being built on the returning stack
 
@@ -34,6 +37,12 @@ _switch_threads:
     push qword [rdi + 136]       ; rflags (IF must be set for user threads)
     push qword [rdi + 128]       ; cs
     push qword [rdi + 120]       ; rip
+
+    cmp byte [rdi + 232], 1
+    jne .swapgs_end
+    swapgs
+
+    .swapgs_end:
 
     ; set registers to the values of the last execution
     mov r15, qword [rdi + 0]
