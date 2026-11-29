@@ -172,6 +172,7 @@ void vprintf(cursor *cur, char *format, va_list args) {
                     break;
                 case 'b':
                     write_str(va_arg(args, int)? "true" : "false", cur);
+                    break;
                 default:
                     write_c('%', cur);
                     write_c(c, cur);
