@@ -1,0 +1,11 @@
+# Implicit state of this OS
+
+## GS
+
+Gs holds the addr to the syscall stack and other values important for syscalls. \
+Gs is swapped to match the current priv levels.\
+So if a thread resumes with kernel cs gs will be switched accordingly.\
+
+!! IMPORTANT !!\
+If swapgs is ever used to swap from kernel to user make sure it's in a cli block
+since a tmr interrupt would corrupt the state of gs since it's only implicitly read through cs
