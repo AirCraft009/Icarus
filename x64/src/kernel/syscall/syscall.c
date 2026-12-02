@@ -17,6 +17,7 @@
 
 extern void syscall_entry(void);
 static lcore_ktable_t * ktable;
+int syscall_check_init();
 
 /**
  * initialises syscalls and the nec MSR regs for one core
@@ -55,13 +56,41 @@ long syscall_write(uint64_t data_id, uint8_t *buf, uint64_t len, uint64_t offset
     datapoint_write(data_id, buf, len, offset);
     return 0;
 }
+
 long syscall_exit_thread() {
     return 0;
 }
 
 long syscall_exit_process() {
-    scheduler_kill_current_thread();
+    tcb_t * tcb = scheduler_get_current_thread();
+    process_exit(tcb->pid);
     return 0;
+}
+long syscall_fexit_process() {
+    tcb_t * tcb = scheduler_get_current_thread();
+    process_fexit(tcb->pid);
+    return 0;
+}
+
+long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
+    if (syscall_check_init() != 0)
+        return 0x100;
+
+    __asm__ volatile ("sti");
+    switch (number) {
+        case SYS_WRITE:
+             return syscall_write(first, (uint8_t *) second, third, fourth);
+        case SYS_EXIT_THREAD:
+            return syscall_exit_thread();
+         case SYS_EXIT_PROCESS:
+            return syscall_fexit_process();
+        case SYS_EXIT:
+            return syscall_exit_process();
+        case SYS_EMPTY:
+            return 0;
+        default:
+            return 0x900;
+    }
 }
 
 int syscall_check_init() {
@@ -85,31 +114,12 @@ int syscall_check_init() {
             (
                 pml4,
                 (void *) ALIGN_DOWN(stack_addr, PAGE_TYPE_TO_SIZE(SYSCALL_STACK_PAGE_SIZE)),
-                 (void *) pt->page_addr[i],
+                (void *) pt->page_addr[i],
                 PAGE_TYPE_TO_SIZE(SYSCALL_STACK_PAGE_SIZE),
                 PT_WRITEABLE
             );
         }
     }
     return 0;
-}
-
-long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
-    if (syscall_check_init() != 0)
-        return 0x100;
-
-    __asm__ volatile ("sti");
-    switch (number) {
-        case SYS_WRITE:
-             return syscall_write(first, (uint8_t *) second, third, fourth);
-        case SYS_EXIT_THREAD:
-            return syscall_exit_thread();
-         case SYS_EXIT_PROCESS:
-            return syscall_exit_process();
-        case SYS_EMPTY:
-            return 0;
-        default:
-            return 0x900;
-    }
 }
 

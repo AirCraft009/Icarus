@@ -250,10 +250,10 @@ tcb_t * spawn_thread(pcb_t * parent, virt_addr_t p_virt) {
     atomic_store(&parent->process_threads, desc);
 
     scheduler_add_thread(tcb);
-    //TODO: find a way to cleanly handle return from thread_supply_mem
     return tcb;
 }
 int scheduler_kill_thread(tcb_t * thread) {
+    //TODO: decide whether threads should be directly removed or only marked as Terminated
     __asm__ volatile ("cli");
     if (thread == top_tcb) {
         top_tcb = thread->next;
@@ -274,4 +274,13 @@ int scheduler_kill_thread(tcb_t * thread) {
 
 int scheduler_kill_current_thread() {
     return scheduler_kill_thread(last_tcb);
+}
+
+/**
+ * fetches the currently running thread
+ * *side-effect: clears interrupts
+ */
+tcb_t * scheduler_get_current_thread() {
+    __asm__ volatile ("cli");
+    return last_tcb;
 }

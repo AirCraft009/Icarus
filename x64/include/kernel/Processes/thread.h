@@ -101,6 +101,7 @@ typedef struct THREAD_CONTROL_BLOCK {
     struct THREAD_CONTROL_BLOCK* prev;
 } tcb_t;
 
+tcb_t * scheduler_get_current_thread();
 tcb_t * create_thread(PID_t owner_id, bool is_priviledged, uint16_t priority, uint64_t code_start);
 void thread_new_init(tcb_t * thread);
 int thread_supply_mem_region(tcb_t *thread, virt_addr_t virt_addr, ADDR_SUB_SPACE sub_space, struct_page_t * info_page, uint64_t permissions);
