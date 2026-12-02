@@ -132,6 +132,7 @@ pcb_t * load_init_elf(elf_header_t * elf_file, PID_t current_pid, bool is_privil
         return NULL;
     }
 
+    Iprintf("init\n");
     pcb_t * pcb = create_initial_process(current_pid, is_privileged, priority, STANDARD_STACK_PAGES * DEFAULT_PAGE_SIZE, elf_file->e_entry);
     return elf_base(elf_file, pcb);
 }

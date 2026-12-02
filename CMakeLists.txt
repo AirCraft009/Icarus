@@ -107,7 +107,6 @@ target_compile_options(Icarus_kernel PRIVATE
         -mno-red-zone
         -mgeneral-regs-only
         -Wall -Wextra
-        -mcmodel=kernel
         >
 )
 

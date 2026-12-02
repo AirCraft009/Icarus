@@ -157,6 +157,7 @@ pcb_t * create_initial_process
     if (!tcb) return NULL;
     scheduler_init(tcb);
 
+    pid_table = (hash_table_t *) Imalloc(sizeof(hash_table_t));
     hash_table_init(pid_table, 100, 60);
     hash_table_put(pid_table, pcb->pid, (uint64_t) pcb);            // map pid to pcb
     return pcb;
