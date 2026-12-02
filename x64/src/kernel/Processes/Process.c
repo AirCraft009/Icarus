@@ -3,7 +3,7 @@
 //
 
 #include "kernel/Processes/Process.h"
-
+#include "kernel/util/hash_table.h"
 #include "kernel_helper.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"
@@ -19,6 +19,8 @@ static PID_t PID_GEN = 1;
 //TODO: fix logic issues when stopping the head-thread
 //          - possible issue with use after free
 //          - possible problem with general decommissioning
+
+hash_table_t * pid_table;
 
 
 pcb_t * init_process
@@ -119,6 +121,7 @@ pcb_t * create_process
     tcb_t * tcb = pcb->process_threads->tcb;
     if (!tcb) return NULL;
     scheduler_add_thread(tcb);
+    hash_table_put(pid_table, pcb->pid, (uint64_t) pcb);
     return pcb;
 }
 
@@ -153,16 +156,38 @@ pcb_t * create_initial_process
     tcb_t * tcb = pcb->head_thread;
     if (!tcb) return NULL;
     scheduler_init(tcb);
+
+    hash_table_init(pid_table, 100, 60);
+    hash_table_put(pid_table, pcb->pid, (uint64_t) pcb);            // map pid to pcb
     return pcb;
 }
 
-void process_exit(pcb_t * pcb) {
+
+/**
+ * cleanly exits a process and cleans any io or mappings
+ * TODO: implement
+ */
+void process_exit(PID_t pid) {
+    process_fexit(pid);
+}
+
+
+/**
+ * forcibly exit the process without cleaning up mappings or cleanly closing IO;
+ */
+int process_fexit(PID_t pid) {
+    pcb_t * pcb = NULL;
+    if (!hash_table_get(pid_table, pid, (uint64_t *) pcb))
+        return -1;
+
     thread_descriptor_t * thread_ptr = pcb->process_threads;
     while (thread_ptr) {
         scheduler_kill_thread(thread_ptr->tcb);
         thread_ptr = thread_ptr->next_tcb;
     }
 
+    free(pcb);
+    return 0;
 }
 
 

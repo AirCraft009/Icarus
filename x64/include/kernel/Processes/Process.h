@@ -58,4 +58,7 @@ struct_page_t * process_map
     PAGE_TYPE p_size,
     uint64_t permissions
 );
+
+int process_fexit(PID_t pid);
+void process_exit(PID_t pid);
 #endif //ICARUS_PROCESS_H
