@@ -51,9 +51,9 @@ int syscall_init() {
 /**
  * writes data at 'buf' with length 'len' to a data_consumer 'output_id'
  */
-long syscall_write(uint64_t data_id, uint8_t *buf, uint64_t len, uint64_t offset) {
+long syscall_write(uint64_t data_id, uint8_t *buf, uint64_t len) {
     // for now js write to console and ignore the output_id
-    datapoint_write(data_id, buf, len, offset);
+    datapoint_write(data_id, buf, len, 0);
     return 0;
 }
 
@@ -79,7 +79,7 @@ long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t t
     __asm__ volatile ("sti");
     switch (number) {
         case SYS_WRITE:
-             return syscall_write(first, (uint8_t *) second, third, fourth);
+             return syscall_write(first, (uint8_t *) second, third);
         case SYS_EXIT_THREAD:
             return syscall_exit_thread();
          case SYS_EXIT_PROCESS:

@@ -24,9 +24,14 @@ void exit(int status)
     for (;;) { }
 }
 
-long write(uint64_t descriptor, const void *buffer, uint64_t length, uint64_t offset)
+long write(uint64_t descriptor, const void *buffer, uint64_t length)
 {
-    return icarus_syscall5(SYS_WRITE, descriptor, (long)buffer, length, offset, 0);
+    return icarus_syscall5(SYS_WRITE, descriptor, (uint64_t) buffer, length, 0, 0);
+}
+
+long o_write(uint64_t descriptor, const void *buffer, uint64_t length, uint64_t offset)
+{
+    return icarus_syscall5(SYS_WRITE, descriptor, (uint64_t) buffer, length, offset, 0);
 }
 
 void empty_call () {

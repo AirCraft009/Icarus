@@ -92,6 +92,44 @@ pcb_t * init_process
 
 /**
  *
+ * creates the initial process for the scheduler
+ * use for the first process and spawn every other separately
+ *
+ * @param is_priviledged is the process kernel or userspace
+ * @param priority initial priority of the process
+ * @param exec_start virt addr of the execution start
+ * @return NULL on failure (if any allocation fails all is freed and the thread is never dispatched)
+ */
+pcb_t * create_initial_process
+(
+    PID_t parent_pid,
+    bool is_priviledged,
+    uint16_t priority,
+    uint64_t stack_size,
+    virt_addr_t exec_start
+) {
+    pcb_t * pcb = init_process(
+        parent_pid,
+        is_priviledged,
+        priority,
+        stack_size,
+        exec_start
+    );
+
+    if (!pcb) return NULL;
+
+    tcb_t * tcb = pcb->head_thread;
+    if (!tcb) return NULL;
+    scheduler_init(tcb);
+
+    pid_table = (hash_table_t *) Imalloc(sizeof(hash_table_t));
+    hash_table_init(pid_table, 100, 60);
+    hash_table_put(pid_table, pcb->pid, (uint64_t) pcb);            // map pid to pcb
+    return pcb;
+}
+
+/**
+ *
  * creates a process (scheduled collection of threads) with a single thread
  * side effect: disables maskable interrupts
  *
@@ -122,44 +160,6 @@ pcb_t * create_process
     if (!tcb) return NULL;
     scheduler_add_thread(tcb);
     hash_table_put(pid_table, pcb->pid, (uint64_t) pcb);
-    return pcb;
-}
-
-/**
- *
- * creates the initial process for the scheduler
- * use for the first process and spawn every other separately
- *
- * @param is_priviledged is the process kernel or userspace
- * @param priority initial priority of the process
- * @param exec_start virt addr of the execution start
- * @return NULL on failure (if any allocation fails all is freed and the thread is never dispatched)
- */
-pcb_t * create_initial_process
-(
-    PID_t parent_pid,
-    bool is_priviledged,
-    uint16_t priority,
-    uint64_t stack_size,
-    virt_addr_t exec_start
-) {
-    pcb_t * pcb = init_process(
-    parent_pid,
-    is_priviledged,
-    priority,
-    stack_size,
-    exec_start
-    );
-
-    if (!pcb) return NULL;
-
-    tcb_t * tcb = pcb->head_thread;
-    if (!tcb) return NULL;
-    scheduler_init(tcb);
-
-    pid_table = (hash_table_t *) Imalloc(sizeof(hash_table_t));
-    hash_table_init(pid_table, 100, 60);
-    hash_table_put(pid_table, pcb->pid, (uint64_t) pcb);            // map pid to pcb
     return pcb;
 }
 

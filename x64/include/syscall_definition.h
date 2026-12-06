@@ -10,6 +10,8 @@
 #define SYS_WRITE 3
 #define SYS_READ 4
 #define SYS_EXIT 5
+#define SYS_WRITE_OFFSET 0x6
+#define SYS_READ_OFFSET 0x7
 #define SYS_EMPTY 0xFF
 
 #endif
