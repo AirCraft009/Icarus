@@ -57,7 +57,6 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
 
 
     if (next_tcb->state == THREAD_NEW) {
-        Iprintf("NEW \n");
         memset(&next_tcb->registers.gpo, 0, sizeof(cpu_reg_frame));
         thread_new_init(next_tcb);
     }

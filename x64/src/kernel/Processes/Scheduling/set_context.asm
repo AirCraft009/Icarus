@@ -61,10 +61,4 @@ _switch_threads:
     mov rax, qword [rdi + 112]
     mov rdi, qword [rdi + 64]           ; restore rdi last, this destroys the ptr to the struct
 
-
     iretq
-
-
-
-
-
