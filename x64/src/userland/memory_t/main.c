@@ -5,6 +5,6 @@
 
 int main(){
     while (1) {
-        write(1, "BYE BYE BYE", 12, 12);
+        write(1, "BYE BYE BYE", 12);
     }
 }

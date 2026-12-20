@@ -89,6 +89,7 @@ add_executable(Icarus_kernel
         x64/include/kernel/Memory/PMM/phys_alloc.h
         x64/src/userland/memory_t/main.c
         x64/src/kernel/Datapoints/datapoint_registry/datapoint_VGA.c
+        x64/include/kernel/Processes/file_table.h
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include

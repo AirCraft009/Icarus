@@ -79,6 +79,7 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
     //Iprintf("CR3: %x\n", next_tcb->page_table);
     lapic_write(LAPIC_EOI, 0);
     //TODO: restore stack ptr to frame and add 16.
+    Iprintf("got far\n");
     _switch_threads(&next_tcb->registers);
 }
 
@@ -158,6 +159,7 @@ tcb_t * scheduler_pick_next_thread(INTERRUPT_SRC src) {
 
 void schedule(struct interrupt_frame *frame, INTERRUPT_SRC src) {
     tcb_t * next = scheduler_pick_next_thread(src);
+    Iprintf("picked\n");
     context_switch(next, frame, src);
 }
 

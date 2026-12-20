@@ -7,6 +7,8 @@
 #include "page_definitions.h"
 #include "kernel/Memory/PMM/phys_alloc.h"
 #include "kernel/util/cpu_regs.h"
+#include "kernel/Processes/file_table.h"
+
 typedef uint64_t PID_t;
 typedef uint64_t TID_t;
 
@@ -81,10 +83,8 @@ typedef struct THREAD_CONTROL_BLOCK {
     uint16_t active_priority;    // priority in the active switch cycle
     bool privileged;
 
-
-
     // Memory management information
-    // TODO: add bookkeeping for the UML (unified mapping layer)
+    file_table_t * file_table;
     // extract mapped / owned mem from here
     page_map_l4_entry *page_table;  // physical addr of pml4 table
     void * fs_base;                 // TODO: implement fs for per thread local storage

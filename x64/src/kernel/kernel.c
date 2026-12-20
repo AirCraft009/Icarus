@@ -103,8 +103,6 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     __asm__ volatile ("sti");
     scheduler_start(30);
 
-
-
     //TODO: build a table to hold all important subtables and system_statistics
     while (1)
         ;

@@ -6,6 +6,7 @@
 #define ICARUS_PROCESS_H
 #include "thread.h"
 #define STANDARD_STACK_PAGES 10
+#define STANDARD_FILE_OPEN
 
 typedef uint64_t PID_t;
 
