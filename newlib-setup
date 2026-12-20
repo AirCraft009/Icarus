@@ -1,0 +1,528 @@
+#!/usr/bin/env bash
+#
+# setup-icarus-newlib.sh
+#
+# Downloads, patches, builds and installs newlib for the x86_64-icarus target
+# into ~/opt/icarus-newlib and drops a skeleton for the syscall stubs next to it.
+#
+# Usage:
+#   ./setup-icarus-newlib.sh             download, build and install newlib + stub skeleton
+#   ./setup-icarus-newlib.sh integrate   copy headers and libc.a (with your stubs merged in)
+#                                        into the cross compiler's own directories
+#
+# Do not run this with sudo (sudo drops your PATH and the cross compiler is
+# not found). Safe to re-run: finished steps are skipped. To force a clean
+# rebuild, delete ~/opt/icarus-newlib/build first.
+#
+# Environment overrides:
+#   TARGET          target triplet               (default: x86_64-icarus)
+#   INSTALL_ROOT    install prefix               (default: ~/opt/icarus-newlib)
+#   CROSS_PREFIX    where the cross compiler is  (default: ~/opt/icarus-cross)
+#   NEWLIB_VERSION  release to download          (default: 4.6.0.20260123)
+#   NEWLIB_URL      tarball URL, if you mirror it
+#   JOBS            parallel make jobs           (default: nproc)
+
+set -euo pipefail
+
+TARGET="${TARGET:-x86_64-icarus}"
+INSTALL_ROOT="${INSTALL_ROOT:-$HOME/opt/icarus-newlib}"
+CROSS_PREFIX="${CROSS_PREFIX:-$HOME/opt/icarus-cross}"
+NEWLIB_VERSION="${NEWLIB_VERSION:-4.6.0.20260123}"
+NEWLIB_URL="${NEWLIB_URL:-https://sourceware.org/pub/newlib/newlib-${NEWLIB_VERSION}.tar.gz}"
+JOBS="${JOBS:-$(nproc)}"
+
+SOURCE_DIR="$INSTALL_ROOT/src"
+BUILD_DIR="$INSTALL_ROOT/build"
+STUBS_DIR="$INSTALL_ROOT/stubs"
+SYSROOT="$INSTALL_ROOT/$TARGET"
+TARBALL="$SOURCE_DIR/newlib-${NEWLIB_VERSION}.tar.gz"
+NEWLIB_SRC="$SOURCE_DIR/newlib-${NEWLIB_VERSION}"
+
+log() { printf '\n==> %s\n' "$*"; }
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+# Runs a command with its output in a log file; shows the tail only on failure.
+run_logged() {
+    local logfile="$1"
+    shift
+    if ! "$@" >"$logfile" 2>&1; then
+        tail -n 30 "$logfile" >&2
+        die "'$*' failed (full log: $logfile)"
+    fi
+}
+
+# --------------------------------------------------------------------------
+# 1. Prerequisites
+# --------------------------------------------------------------------------
+check_prerequisites() {
+    log "Checking prerequisites"
+    export PATH="$CROSS_PREFIX/bin:$PATH"
+
+    local tool
+    for tool in gcc ar as ld ranlib; do
+        command -v "$TARGET-$tool" >/dev/null \
+            || die "$TARGET-$tool not found in PATH or in $CROSS_PREFIX/bin"
+    done
+    for tool in make tar sed awk; do
+        command -v "$tool" >/dev/null || die "$tool is not installed"
+    done
+    command -v curl >/dev/null || command -v wget >/dev/null \
+        || die "need curl or wget to download newlib"
+}
+
+# --------------------------------------------------------------------------
+# 2. Source
+# --------------------------------------------------------------------------
+download_and_extract() {
+    mkdir -p "$SOURCE_DIR" "$BUILD_DIR"
+
+    if [ ! -f "$TARBALL" ]; then
+        log "Downloading newlib $NEWLIB_VERSION"
+        if command -v curl >/dev/null; then
+            curl -fL --retry 3 -o "$TARBALL.part" "$NEWLIB_URL"
+        else
+            wget -O "$TARBALL.part" "$NEWLIB_URL"
+        fi
+        mv "$TARBALL.part" "$TARBALL"
+    fi
+
+    if [ ! -d "$NEWLIB_SRC" ]; then
+        log "Extracting"
+        tar -xzf "$TARBALL" -C "$SOURCE_DIR"
+        [ -d "$NEWLIB_SRC" ] || die "tarball did not contain $(basename "$NEWLIB_SRC")/"
+    fi
+}
+
+# --------------------------------------------------------------------------
+# 3. Teach newlib about the Icarus target (two small patches, no autotools
+#    regeneration needed).
+# --------------------------------------------------------------------------
+patch_config_sub() {
+    local file="$NEWLIB_SRC/config.sub"
+
+    # config.sub rejects operating systems it has never heard of.
+    if ! grep -q 'icarus\*' "$file"; then
+        sed -i 's/| aros\* |/| aros* | icarus* |/' "$file"
+        grep -q 'icarus\*' "$file" \
+            || die "could not patch $file (layout changed in this newlib version?)"
+    fi
+    "$NEWLIB_SRC/config.sub" "$TARGET" >/dev/null \
+        || die "config.sub still rejects $TARGET"
+}
+
+patch_configure_host() {
+    local file="$NEWLIB_SRC/newlib/configure.host"
+    local marker="# UDI doesn't have exec"
+
+    if grep -q 'icarus' "$file"; then
+        return
+    fi
+    grep -qF "$marker" "$file" \
+        || die "could not patch $file (layout changed in this newlib version?)"
+
+    # syscall_dir=syscalls makes newlib build read(), write(), open() ... on top of
+    # the underscore versions (_read, _write, _open ...) that you provide.
+    awk -v marker="$marker" '
+        index($0, marker) == 1 && !inserted {
+            print "# Icarus: libc'\''s POSIX wrappers call the _xxx stubs supplied by the OS port."
+            print "  *-*-icarus*)"
+            print "\tsyscall_dir=syscalls"
+            print "\t;;"
+            inserted = 1
+        }
+        { print }
+    ' "$file" >"$file.patched"
+    mv "$file.patched" "$file"
+    grep -q 'icarus' "$file" || die "patching $file failed"
+}
+
+# --------------------------------------------------------------------------
+# 4. Configure, build, install
+# --------------------------------------------------------------------------
+configure_newlib() {
+    if [ -f "$BUILD_DIR/Makefile" ]; then
+        log "Already configured (delete $BUILD_DIR to reconfigure)"
+        return
+    fi
+    log "Configuring newlib for $TARGET"
+    (
+        cd "$BUILD_DIR"
+        run_logged "$BUILD_DIR/configure.log" \
+            "$NEWLIB_SRC/configure" \
+            --target="$TARGET" \
+            --prefix="$INSTALL_ROOT" \
+            --disable-libgloss \
+            --disable-multilib \
+            --disable-nls \
+            --disable-newlib-multithread \
+            --enable-newlib-io-long-long \
+            --enable-newlib-io-c99-formats \
+            CFLAGS_FOR_TARGET="${CFLAGS_FOR_TARGET:--g -O2}"
+    )
+}
+
+build_and_install_newlib() {
+    log "Building newlib (-j$JOBS), this takes a few minutes"
+    run_logged "$BUILD_DIR/make.log" make -C "$BUILD_DIR" -j"$JOBS"
+
+    log "Installing to $INSTALL_ROOT"
+    run_logged "$BUILD_DIR/install.log" make -C "$BUILD_DIR" install
+
+    [ -f "$SYSROOT/lib/libc.a" ] || die "libc.a missing in $SYSROOT/lib after install"
+    [ -f "$SYSROOT/include/stdio.h" ] || die "headers missing in $SYSROOT/include after install"
+}
+
+# --------------------------------------------------------------------------
+# 5. Syscall stub skeleton (never overwrites files you already edited)
+# --------------------------------------------------------------------------
+write_stub_skeleton() {
+    mkdir -p "$STUBS_DIR"
+
+    if [ ! -f "$STUBS_DIR/syscalls.c" ]; then
+        log "Creating stub skeleton in $STUBS_DIR"
+        cat >"$STUBS_DIR/syscalls.c" <<'EOF'
+/*
+ * Icarus syscall stubs for newlib.
+ *
+ * newlib's POSIX layer (read(), write(), open(), malloc() via sbrk, ...) ends up
+ * calling the underscore-prefixed functions in this file. Every stub currently
+ * just fails with ENOSYS. Replace the body with the real Icarus syscall as you
+ * connect them.
+ */
+#include <errno.h>
+#include <stddef.h>
+#include <sys/stat.h>
+#include <sys/time.h>
+#include <sys/times.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+static int fail(int error_code)
+{
+    errno = error_code;
+    return -1;
+}
+
+/* Process */
+
+void _exit(int status)
+{
+    (void)status;
+    for (;;) {
+        __asm__ volatile("pause");
+    }
+}
+
+pid_t _getpid(void)
+{
+    return fail(ENOSYS);
+}
+
+int _kill(pid_t pid, int signal_number)
+{
+    (void)pid;
+    (void)signal_number;
+    return fail(ENOSYS);
+}
+
+pid_t _fork(void)
+{
+    return fail(ENOSYS);
+}
+
+int _execve(const char *path, char *const argv[], char *const envp[])
+{
+    (void)path;
+    (void)argv;
+    (void)envp;
+    return fail(ENOSYS);
+}
+
+pid_t _wait(int *status)
+{
+    (void)status;
+    return fail(ENOSYS);
+}
+
+/* Files */
+
+int _open(const char *path, int flags, ...)
+{
+    (void)path;
+    (void)flags;
+    return fail(ENOSYS);
+}
+
+int _close(int fd)
+{
+    (void)fd;
+    return fail(ENOSYS);
+}
+
+_READ_WRITE_RETURN_TYPE _read(int fd, void *buffer, size_t length)
+{
+    (void)fd;
+    (void)buffer;
+    (void)length;
+    return fail(ENOSYS);
+}
+
+_READ_WRITE_RETURN_TYPE _write(int fd, const void *buffer, size_t length)
+{
+    (void)fd;
+    (void)buffer;
+    (void)length;
+    return fail(ENOSYS);
+}
+
+_off_t _lseek(int fd, _off_t offset, int whence)
+{
+    (void)fd;
+    (void)offset;
+    (void)whence;
+    return fail(ENOSYS);
+}
+
+int _fstat(int fd, struct stat *status)
+{
+    (void)fd;
+    (void)status;
+    return fail(ENOSYS);
+}
+
+int _stat(const char *path, struct stat *status)
+{
+    (void)path;
+    (void)status;
+    return fail(ENOSYS);
+}
+
+int _isatty(int fd)
+{
+    (void)fd;
+    errno = ENOSYS;
+    return 0;
+}
+
+int _link(const char *old_path, const char *new_path)
+{
+    (void)old_path;
+    (void)new_path;
+    return fail(ENOSYS);
+}
+
+int _unlink(const char *path)
+{
+    (void)path;
+    return fail(ENOSYS);
+}
+
+/* Memory (malloc grows the heap through this) */
+
+void *_sbrk(ptrdiff_t increment)
+{
+    (void)increment;
+    errno = ENOMEM;
+    return (void *)-1;
+}
+
+/* Time and randomness */
+
+clock_t _times(struct tms *buffer)
+{
+    (void)buffer;
+    return (clock_t)fail(ENOSYS);
+}
+
+int _gettimeofday(struct timeval *time_value, void *timezone_pointer)
+{
+    (void)time_value;
+    (void)timezone_pointer;
+    return fail(ENOSYS);
+}
+
+int _getentropy(void *buffer, size_t length)
+{
+    (void)buffer;
+    (void)length;
+    return fail(ENOSYS);
+}
+EOF
+    fi
+
+    if [ ! -f "$STUBS_DIR/Makefile" ]; then
+        cat >"$STUBS_DIR/Makefile" <<'EOF'
+# Builds the stubs into libicarus-stubs.a and installs it next to newlib's libc.a.
+#   make            build
+#   make install    copy libicarus-stubs.a to $(SYSROOT)/lib
+TARGET  ?= x86_64-icarus
+PREFIX  ?= $(HOME)/opt/icarus-newlib
+SYSROOT := $(PREFIX)/$(TARGET)
+CC      := $(TARGET)-gcc
+AR      := $(TARGET)-ar
+CFLAGS  ?= -O2 -g -Wall -Wextra
+
+all: libicarus-stubs.a
+
+libicarus-stubs.a: syscalls.o
+	$(AR) rcs $@ $^
+
+%.o: %.c
+	$(CC) $(CFLAGS) -isystem $(SYSROOT)/include -c $< -o $@
+
+install: libicarus-stubs.a
+	install -m 644 libicarus-stubs.a $(SYSROOT)/lib/
+
+clean:
+	rm -f *.o libicarus-stubs.a
+
+.PHONY: all install clean
+EOF
+    fi
+}
+
+# --------------------------------------------------------------------------
+# 6. Link test: a program that uses printf/malloc must link. It is not run,
+#    there is no entry point yet. Usage: link_test <flags before source> -- <libs after>
+# --------------------------------------------------------------------------
+link_test() {
+    local pre_flags=()
+    while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do
+        pre_flags+=("$1")
+        shift
+    done
+    [ "$#" -gt 0 ] && shift
+
+    local test_dir
+    test_dir="$(mktemp -d)"
+
+    cat >"$test_dir/test.c" <<'EOF'
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    char *buffer = malloc(64);
+    snprintf(buffer, 64, "%s %d", "icarus", 42);
+    puts(buffer);
+    free(buffer);
+    return 0;
+}
+EOF
+
+    local result=0
+    "$TARGET-gcc" -static -nostdlib "${pre_flags[@]}" "$test_dir/test.c" \
+        -o "$test_dir/test.elf" -Wl,-e,main "$@" >"$test_dir/link.log" 2>&1 || result=1
+    [ "$result" -eq 0 ] || cat "$test_dir/link.log" >&2
+    rm -rf "$test_dir"
+    return "$result"
+}
+
+build_stubs() {
+    run_logged "$BUILD_DIR/stubs.log" \
+        make -C "$STUBS_DIR" TARGET="$TARGET" PREFIX="$INSTALL_ROOT" install
+}
+
+smoke_test() {
+    log "Building stubs and running a link test"
+    build_stubs
+    if link_test -isystem "$SYSROOT/include" -L"$SYSROOT/lib" -- \
+        -Wl,--start-group -lc -licarus-stubs -lgcc -Wl,--end-group; then
+        echo "link test passed: printf, malloc and the stubs resolve"
+    else
+        echo "warning: link test failed (newlib itself is installed, see output above)" >&2
+    fi
+}
+
+# --------------------------------------------------------------------------
+# 7. "integrate": copy newlib into the cross compiler's own directories so that
+#    the compiler and linker find headers and libc without any -I/-L flags.
+#    Rebuilds the stubs first, so after editing syscalls.c just run this again.
+# --------------------------------------------------------------------------
+integrate_into_toolchain() {
+    local toolchain_sysroot="$CROSS_PREFIX/$TARGET"
+
+    [ -f "$SYSROOT/lib/libc.a" ] \
+        || die "newlib is not installed in $SYSROOT yet, run this script without arguments first"
+    [ -d "$STUBS_DIR" ] || die "$STUBS_DIR is missing, run this script without arguments first"
+
+    log "Rebuilding stubs"
+    build_stubs
+
+    log "Copying into $toolchain_sysroot"
+    mkdir -p "$toolchain_sysroot/include" "$toolchain_sysroot/lib"
+    cp -a "$SYSROOT/include/." "$toolchain_sysroot/include/"
+
+    # Merge the stubs into the libc.a that goes into the toolchain, so a plain
+    # -lc is enough. The libc.a in $SYSROOT/lib stays untouched, so this is
+    # repeatable.
+    local merged="$BUILD_DIR/libc-with-stubs.a"
+    rm -f "$merged"
+    printf 'create %s\naddlib %s\naddlib %s\nsave\nend\n' \
+        "$merged" "$SYSROOT/lib/libc.a" "$SYSROOT/lib/libicarus-stubs.a" \
+        | "$TARGET-ar" -M
+    "$TARGET-ranlib" "$merged"
+    install -m 644 "$merged" "$toolchain_sysroot/lib/libc.a"
+    install -m 644 "$SYSROOT/lib/libm.a" "$toolchain_sysroot/lib/libm.a"
+
+    # Startup files you put into the stubs directory (crt0.o etc.) come along.
+    local startup_file
+    for startup_file in "$STUBS_DIR"/*.o; do
+        [ -f "$startup_file" ] || continue
+        [ "$(basename "$startup_file")" = "syscalls.o" ] && continue
+        install -m 644 "$startup_file" "$toolchain_sysroot/lib/"
+    done
+
+    log "Checking that the compiler finds everything on its own"
+    if link_test -- -lc -lgcc; then
+        echo "link test passed without any -I/-L flags"
+    else
+        echo "warning: the plain link test failed, see output above" >&2
+    fi
+
+    cat <<EOF
+
+Copied into the toolchain:
+  headers:  $toolchain_sysroot/include
+  libs:     $toolchain_sysroot/lib/{libc.a (with stubs),libm.a}
+After editing $STUBS_DIR/syscalls.c run:  $0 integrate
+EOF
+}
+
+# --------------------------------------------------------------------------
+
+setup_everything() {
+    check_prerequisites
+    download_and_extract
+    patch_config_sub
+    patch_configure_host
+    configure_newlib
+    build_and_install_newlib
+    write_stub_skeleton
+    smoke_test
+
+    cat <<EOF
+
+Done.
+  headers:   $SYSROOT/include
+  libc/libm: $SYSROOT/lib/{libc.a,libm.a}
+  stubs:     $STUBS_DIR/syscalls.c  (edit, then: make -C $STUBS_DIR install)
+
+To use it without extra compiler flags, copy it into the cross compiler:
+  $0 integrate
+EOF
+}
+
+case "${1:-setup}" in
+    setup)
+        setup_everything
+        ;;
+    integrate)
+        check_prerequisites
+        integrate_into_toolchain
+        ;;
+    *)
+        die "unknown argument '$1' (use: setup | integrate)"
+        ;;
+esac
