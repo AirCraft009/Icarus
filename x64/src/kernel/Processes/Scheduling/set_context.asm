@@ -1,5 +1,7 @@
 global _switch_threads
 page_table_offset equ 184
+swapgs_flag_offset equ 192
+
 
 _switch_threads:
 
@@ -29,7 +31,7 @@ _switch_threads:
 
     ; switch the page-table this means iretq is being built on the returning stack
 
-    mov r15, qword [rdi + 184]
+    mov r15, qword [rdi + page_table_offset]
     mov cr3, r15
 
     push qword [rdi + 152]       ; ss
@@ -38,7 +40,7 @@ _switch_threads:
     push qword [rdi + 128]       ; cs
     push qword [rdi + 120]       ; rip
 
-    cmp byte [rdi + 232], 1
+    cmp byte [rdi + swapgs_flag_offset], 1
     jne .swapgs_end
     swapgs
 

@@ -36,7 +36,6 @@ int syscall_init() {
     wrmsr(MSR_LSTAR, (uint64_t) syscall_entry);                                  // entry point for the syscall
     wrmsr(MSR_FMASK, 0x2);                                  // disable IF flags so that syscall isn't interrupted
     wrmsr(MSR_GSBASE, 0x0);                                 // GSBASE for the usr can be 0 on init per core
-    wrmsr(MSR_FSBASE, 0x0);                                 // TODO: IMPLEMENT PER THREAD LEAVE EMPTY FOR NOW
 
     //KERNEL GSBASE
     // has scratch space & holds kernel rsp and usr rsp on syscall
@@ -44,7 +43,7 @@ int syscall_init() {
     ktable->selfPointer = (uint64_t)ktable;
     ktable->kernelStackTop = ALIGN_DOWN(SYSCALL_STACK, 16);
     wrmsr(MSR_KernelGSBase, ktable->selfPointer);
-    //asm volatile ("swapgs");
+    asm volatile ("swapgs");
     return 0;
 }
 
@@ -76,8 +75,8 @@ long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t t
     if (syscall_check_init() != 0)
         return 0x100;
 
-    auto thread = scheduler_get_current_thread();
-    thread->swapgs = true;
+    // auto thread = scheduler_get_current_thread();
+    // thread->swapgs = true;
 
     __asm__ volatile ("sti");
     switch (number) {

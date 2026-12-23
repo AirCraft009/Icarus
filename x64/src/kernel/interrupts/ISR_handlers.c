@@ -65,7 +65,6 @@ void undefined_instruction_handler(struct interrupt_frame *frame) {
 
 
 void timer_interrupt_handler(struct interrupt_frame *frame) {
-    Iprintf("timer");
     schedule(frame, INT_TMR);
 }
 

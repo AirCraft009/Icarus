@@ -26,7 +26,7 @@ syscall_entry:
     mov rdi, rax
 
     call syscall_handler                ; result in rax
-
+    cls
 
 
     add rsp, 8                          ; drop padding
