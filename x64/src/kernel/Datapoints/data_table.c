@@ -17,7 +17,7 @@ data_table_t * create_data_table(int capacity) {
         return NULL;
 
     data_table->datapoint_capacity = capacity;
-    uint64_t * ids = Imalloc(sizeof(uint64_t) * capacity);
+    struct DATAPOINT_DESCRIPTOR * ids = Imalloc(sizeof(struct DATAPOINT_DESCRIPTOR) * capacity);
     if (ids == NULL) {
         free(data_table);
         return NULL;
@@ -26,6 +26,9 @@ data_table_t * create_data_table(int capacity) {
     data_table->datapoint_count = DATAPOINT_STDLOG + 1;
     data_table->datapoint_top = DATAPOINT_STDLOG + 1;
     //TODO: place the real std points
-    data_table->datapoint_ids[0] = 1;
+    data_table->datapoint_ids[DATAPOINT_STDIN].datapoint_id = 1;
+    data_table->datapoint_ids[DATAPOINT_STDIN].offset = 0;
     return data_table;
 }
+
+//TODO: add read method that inc the offset, behind a mutex
