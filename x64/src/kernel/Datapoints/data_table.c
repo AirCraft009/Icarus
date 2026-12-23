@@ -25,6 +25,7 @@ data_table_t * create_data_table(int capacity) {
     data_table->datapoint_ids = ids;
     data_table->datapoint_count = DATAPOINT_STDLOG + 1;
     data_table->datapoint_top = DATAPOINT_STDLOG + 1;
-    //TODO: place the std points
+    //TODO: place the real std points
+    data_table->datapoint_ids[0] = 1;
     return data_table;
 }

@@ -92,10 +92,8 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     char * data1 = (void *) files[1] + 512;
     Iprintf("%s\n", files[0]->filename);
     pcb_t * a = load_init_elf((elf_header_t *) data1, 0, false, 10);
-    Iprintf("%s\n", files[0]->filename);
     pcb_t * b =  load_elf((elf_header_t *) data, 0, false, 109);
 
-    Iprintf("FAILING?\n");
     create_vga_point();
     keyboard_ps2_init();
 

@@ -52,7 +52,8 @@ int syscall_init() {
  */
 long syscall_write(uint64_t data_id, uint8_t *buf, uint64_t len) {
     // for now js write to console and ignore the output_id
-    datapoint_write(data_id, buf, len, 0);
+    tlocal_storage_t * fs = (tlocal_storage_t *) rdmsr(MSR_FSBASE);
+    datapoint_write(fs->thread->data_table->datapoint_ids[data_id], buf, len, 0);
     return 0;
 }
 
