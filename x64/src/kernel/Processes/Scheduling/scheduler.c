@@ -79,7 +79,7 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
     //Iprintf("CR3: %x\n", next_tcb->page_table);
     lapic_write(LAPIC_EOI, 0);
     //TODO: restore stack ptr to frame and add 16.
-    Iprintf("got far\n");
+    Iprintf("got far ip: %x, stack: %x, arg: %x\n",next_tcb->registers.psp.rip, next_tcb->registers.psp.rsp,  next_tcb->page_table);
     _switch_threads(&next_tcb->registers);
 }
 

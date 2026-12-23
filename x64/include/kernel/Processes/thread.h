@@ -4,6 +4,8 @@
 
 #ifndef ICARUS_THREAD_H
 #define ICARUS_THREAD_H
+#include <stddef.h>
+
 #include "page_definitions.h"
 #include "kernel/Memory/PMM/phys_alloc.h"
 #include "kernel/util/cpu_regs.h"
@@ -74,6 +76,7 @@ typedef struct THREAD_MEMORY_INFORMATION {
 typedef struct THREAD_CONTROL_BLOCK {
     PID_t pid;                   // Process ID
     TID_t tid;                   // thread ID
+    // REMINDME: !!!!!! DO NOT CHANGE LAYOUT OR ADD VARIABLES !!!!!!
     cpu_regs registers;          // registers for restoring cpu state
     uint64_t code_start;
     // _Atomic bc it is a flag for the scheduler
@@ -82,13 +85,13 @@ typedef struct THREAD_CONTROL_BLOCK {
     uint16_t priority;           // constant priority
     uint16_t active_priority;    // priority in the active switch cycle
     bool privileged;
-
-    // Memory management information
-    file_table_t * file_table;
     // extract mapped / owned mem from here
     page_map_l4_entry *page_table;  // physical addr of pml4 table
+    // REMINDME: !!!!!! DO NOT CHANGE LAYOUT OR ADD VARIABLES !!!!!!
     void * fs_base;                 // TODO: implement fs for per thread local storage
     thread_mem_info mem_info;
+    // Memory management information
+    file_table_t * file_table;
 
     bool swapgs;
 
@@ -100,6 +103,8 @@ typedef struct THREAD_CONTROL_BLOCK {
     struct THREAD_CONTROL_BLOCK* next;
     struct THREAD_CONTROL_BLOCK* prev;
 } tcb_t;
+
+static_assert(offsetof(struct THREAD_CONTROL_BLOCK, page_table) - offsetof(struct THREAD_CONTROL_BLOCK, registers) == 184);
 
 tcb_t * scheduler_get_current_thread();
 tcb_t * create_thread(PID_t owner_id, bool is_priviledged, uint16_t priority, uint64_t code_start);
