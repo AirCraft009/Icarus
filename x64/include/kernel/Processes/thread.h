@@ -13,6 +13,7 @@
 
 typedef uint64_t PID_t;
 typedef uint64_t TID_t;
+struct THREAD_LOCAL_STORAGE;
 
 // Define possible process states
 typedef enum THREAD_STATE {
@@ -87,13 +88,12 @@ typedef struct THREAD_CONTROL_BLOCK {
     bool privileged;
     // extract mapped / owned mem from here
     page_map_l4_entry *page_table;  // physical addr of pml4 table
+    bool swapgs;
     // REMINDME: !!!!!! DO NOT CHANGE LAYOUT OR ADD VARIABLES !!!!!!
-    void * fs_base;                 // TODO: implement fs for per thread local storage
+    struct THREAD_LOCAL_STORAGE * fs_base;                 // TODO: implement fs for per thread local storage
     thread_mem_info mem_info;
     // Memory management information
     file_table_t * file_table;
-
-    bool swapgs;
 
     // Accounting
     uint64_t cpu_time_used;
@@ -104,7 +104,14 @@ typedef struct THREAD_CONTROL_BLOCK {
     struct THREAD_CONTROL_BLOCK* prev;
 } tcb_t;
 
+typedef struct THREAD_LOCAL_STORAGE {
+    struct THREAD_LOCAL_STORAGE *self;
+    tcb_t * thread;
+    // TODO: add additional Data
+} tlocal_storage_t;
+
 static_assert(offsetof(struct THREAD_CONTROL_BLOCK, page_table) - offsetof(struct THREAD_CONTROL_BLOCK, registers) == 184);
+static_assert(offsetof(struct THREAD_CONTROL_BLOCK, swapgs) - offsetof(struct THREAD_CONTROL_BLOCK, registers) == 192);
 
 tcb_t * scheduler_get_current_thread();
 tcb_t * create_thread(PID_t owner_id, bool is_priviledged, uint16_t priority, uint64_t code_start);

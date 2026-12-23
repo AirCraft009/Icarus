@@ -38,6 +38,10 @@ tcb_t * create_thread(PID_t owner_id, bool is_priviledged, uint16_t priority, ui
 
     tcb->code_start = code_start;
     thread_new_init(tcb);
+    tlocal_storage_t * fs_base = (tlocal_storage_t *) Imalloc(sizeof(tlocal_storage_t));
+    fs_base->self = fs_base;
+    fs_base->thread = tcb;
+    tcb->fs_base = fs_base;
 
     atomic_store(&tcb->state, THREAD_NEW);
     tcb->privileged = is_priviledged;

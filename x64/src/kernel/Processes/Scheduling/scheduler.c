@@ -50,7 +50,7 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
         sizeof(cpu_reg_frame)
     );
     memcpy(
-        (void *) &running_tcb->registers + sizeof(cpu_reg_frame),
+        (void *) &running_tcb->registers.psp,
         &frame->cpu_regs,
         sizeof(cpu_push_frame)
         );
@@ -73,13 +73,13 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
         };
     }
 
+    wrmsr(MSR_FSBASE,(uint64_t) next_tcb->fs_base);
     next_tcb->state = THREAD_RUNNING;
     running_tcb = next_tcb;
     // send the EOI as late as possible
     //Iprintf("CR3: %x\n", next_tcb->page_table);
     lapic_write(LAPIC_EOI, 0);
     //TODO: restore stack ptr to frame and add 16.
-    Iprintf("got far ip: %x, stack: %x, arg: %x\n",next_tcb->registers.psp.rip, next_tcb->registers.psp.rsp,  next_tcb->page_table);
     _switch_threads(&next_tcb->registers);
 }
 
@@ -159,7 +159,6 @@ tcb_t * scheduler_pick_next_thread(INTERRUPT_SRC src) {
 
 void schedule(struct interrupt_frame *frame, INTERRUPT_SRC src) {
     tcb_t * next = scheduler_pick_next_thread(src);
-    Iprintf("picked\n");
     context_switch(next, frame, src);
 }
 
