@@ -24,7 +24,7 @@ int syscall_check_init();
  */
 int syscall_init() {
     //read and patch instead of directly writing EFER.SCE as it can lead to an invalid 
-    uint64_t efer = rmsr(MSR_EFER);
+    uint64_t efer = rdmsr(MSR_EFER);
     efer |= 1ULL;                  // EFER.SCE
     wrmsr(MSR_EFER, efer);
 
@@ -35,7 +35,7 @@ int syscall_init() {
     wrmsr(MSR_STAR, (0x10ULL << 48) | (0x08ULL << 32));     // cs selector = 0x8; ss = 0x10;
     wrmsr(MSR_LSTAR, (uint64_t) syscall_entry);                                  // entry point for the syscall
     wrmsr(MSR_FMASK, 0x2);                                  // disable IF flags so that syscall isn't interrupted
-    wrmsr(MSR_GSBASE, 0x10);                                 // GSBASE for the usr can be 0 on init per core
+    wrmsr(MSR_GSBASE, 0x0);                                 // GSBASE for the usr can be 0 on init per core
     wrmsr(MSR_FSBASE, 0x0);                                 // TODO: IMPLEMENT PER THREAD LEAVE EMPTY FOR NOW
 
     //KERNEL GSBASE
@@ -44,7 +44,7 @@ int syscall_init() {
     ktable->selfPointer = (uint64_t)ktable;
     ktable->kernelStackTop = ALIGN_DOWN(SYSCALL_STACK, 16);
     wrmsr(MSR_KernelGSBase, ktable->selfPointer);
-    asm volatile ("swapgs");
+    //asm volatile ("swapgs");
     return 0;
 }
 
@@ -75,6 +75,9 @@ long syscall_fexit_process() {
 long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
     if (syscall_check_init() != 0)
         return 0x100;
+
+    auto thread = scheduler_get_current_thread();
+    thread->swapgs = true;
 
     __asm__ volatile ("sti");
     switch (number) {

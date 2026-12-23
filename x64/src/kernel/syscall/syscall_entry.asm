@@ -27,6 +27,8 @@ syscall_entry:
 
     call syscall_handler                ; result in rax
 
+
+
     add rsp, 8                          ; drop padding
     pop r11                             ; user RFLAGS
     pop rcx                             ; user RIP

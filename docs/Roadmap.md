@@ -59,3 +59,24 @@
   - frame-buffer
   - hard_disk files
   - io-devices
+
+
+## Newlib & Syscalls
+
+- FSBase
+    - per thread local storage
+    - find currently running thread
+- Port Newlib
+    - implement nec stubs
+- FrameBuffer
+    - implement a CPU framebuffer
+
+## User Space
+
+- Full shell
+    - start programs
+    - write to descriptors
+- Window API
+    - build windows
+    - write buffer to size of window
+- Full GUI
