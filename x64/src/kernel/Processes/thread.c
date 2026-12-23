@@ -176,6 +176,6 @@ int thread_exit(tcb_t * thread) {
     return 0;
 }
 
-void thread_register_file_table(tcb_t * tcb, file_table_t * ft) {
-    tcb->file_table = ft;
+void thread_register_file_table(tcb_t * tcb, data_table_t * ft) {
+    tcb->data_table = ft;
 }

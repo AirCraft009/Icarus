@@ -9,7 +9,7 @@
 #include "page_definitions.h"
 #include "kernel/Memory/PMM/phys_alloc.h"
 #include "kernel/util/cpu_regs.h"
-#include "kernel/Processes/file_table.h"
+#include "../Datapoints/data_table.h"
 
 typedef uint64_t PID_t;
 typedef uint64_t TID_t;
@@ -93,7 +93,7 @@ typedef struct THREAD_CONTROL_BLOCK {
     struct THREAD_LOCAL_STORAGE * fs_base;                 // TODO: implement fs for per thread local storage
     thread_mem_info mem_info;
     // Memory management information
-    file_table_t * file_table;
+    data_table_t * data_table;
 
     // Accounting
     uint64_t cpu_time_used;

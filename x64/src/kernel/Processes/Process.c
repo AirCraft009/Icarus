@@ -23,6 +23,7 @@ static PID_t PID_GEN = 1;
 hash_table_t * pid_table;
 
 
+
 pcb_t * init_process
 (
     PID_t parent_pid,
@@ -66,6 +67,13 @@ pcb_t * init_process
         DEFAULT_PAGE,
         PT_WRITEABLE
     );
+
+    data_table_t * data_table = (data_table_t *)create_data_table(DEFAULT_DATA_TABLE_CAPACITY);
+    if (!data_table) {
+        free(thread);
+        return NULL;
+    }
+    thread->data_table = data_table;
 
     pcb_t * pcb = Imalloc(sizeof(pcb_t));
     if (!pcb) {
