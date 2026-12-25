@@ -5,7 +5,7 @@
 #include "syscall.h"
 
 #include "kernel_helper.h"
-#include "../../../include/syscall_definition.h"
+#include "syscall_definition.h"
 #include "kernel/Datapoints/Datapoint.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"

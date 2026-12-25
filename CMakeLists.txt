@@ -91,6 +91,8 @@ add_executable(Icarus_kernel
         x64/src/kernel/Datapoints/datapoint_registry/datapoint_VGA.c
         x64/include/kernel/Datapoints/data_table.h
         x64/src/kernel/Datapoints/data_table.c
+        x64/src/kernel/util/imutex.c
+        x64/include/kernel/util/imutex.h
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include

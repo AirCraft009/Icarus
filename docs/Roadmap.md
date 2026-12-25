@@ -63,6 +63,7 @@
 
 ## Newlib & Syscalls
 
+- Notify Processes of Syscall result
 - FSBase
     - per thread local storage
     - find currently running thread

@@ -8,7 +8,7 @@
 #include "kernel/interrupts/IDT.h"
 #include <string.h>
 #include "kernel/util/shellio.h"
-#include "../../include/kernel/Memory/memory_mapping.h"
+#include "kernel/Memory/memory_mapping.h"
 #include "kernel/Datapoints/Datapoint.h"
 #include "kernel/Datapoints/datapoint_registry.h"
 #include "kernel/Drivers/PS2/PS2_Controller.h"
