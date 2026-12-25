@@ -4,6 +4,7 @@
 
 #include "kernel/Datapoints/data_table.h"
 #include "stdlib.h"
+#include "kernel/Datapoints/Datapoint.h"
 #include "kernel/Datapoints/datapoint_registry.h"
 #include "kernel/Memory/alloc.h"
 
@@ -23,12 +24,19 @@ data_table_t * create_data_table(int capacity) {
         return NULL;
     }
     data_table->datapoint_ids = ids;
-    data_table->datapoint_count = DATAPOINT_STDLOG + 1;
-    data_table->datapoint_top = DATAPOINT_STDLOG + 1;
+    data_table->datapoint_count = DTABLE_START_LEN;
+    data_table->datapoint_top = DTABLE_START_LEN;
     //TODO: place the real std points
-    data_table->datapoint_ids[DATAPOINT_STDIN].datapoint_id = 1;
-    data_table->datapoint_ids[DATAPOINT_STDIN].offset = 0;
+    data_table->datapoint_ids[DTABLE_STDIN].datapoint_id = 1;        // placeholder
+    data_table->datapoint_ids[DTABLE_STDIN].offset = 0;
     return data_table;
 }
 
-//TODO: add read method that inc the offset, behind a mutex
+bool register_table_entry(data_table_t * data_table, uint64_t datapoint, uint64_t start_offset) {
+    if (!datapoint_get(datapoint))
+        return false;
+
+    return true;
+
+    //TODO: MUTEX: (increasing capacity)
+}

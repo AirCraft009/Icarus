@@ -4,20 +4,27 @@
 
 #ifndef ICARUS_DATA_TABLE_H
 #define ICARUS_DATA_TABLE_H
+#include <stdatomic.h>
+
 #include "stdint.h"
 #define DEFAULT_DATA_TABLE_CAPACITY 20
+#define DTABLE_STDIN 0
+#define DTABLE_STDOUT 1
+#define DTABLE_STDERR 2
+#define DTABLE_STDLOG 3
+#define DTABLE_START_LEN 4
 
 struct DATAPOINT_DESCRIPTOR {
     uint64_t datapoint_id;
-    uint64_t offset;
+    atomic_uint_fast64_t offset;
 };
 
 
 typedef struct DATA_TABLE {
-    uint32_t datapoint_count;
-    uint32_t datapoint_top;
-    uint32_t datapoint_capacity;
-    struct DATAPOINT_DESCRIPTOR *datapoint_ids;
+    atomic_uint_fast32_t datapoint_count;
+    atomic_uint_fast32_t datapoint_top;
+    atomic_uint_fast32_t datapoint_capacity;
+    _Atomic(struct DATAPOINT_DESCRIPTOR *) datapoint_ids;
 } data_table_t;
 
 data_table_t * create_data_table(int capacity);
