@@ -13,14 +13,16 @@
 #define DTABLE_STDERR 2
 #define DTABLE_STDLOG 3
 #define DTABLE_START_LEN 4
+#define DTABLE_FAILED_DESCRIPTOR UINT32_MAX
 
 struct DATAPOINT_DESCRIPTOR {
-    uint64_t datapoint_id;
     atomic_uint_fast64_t offset;
+    uint64_t datapoint_id;
 };
 
 
 typedef struct DATA_TABLE {
+    atomic_uint_fast32_t ref_count;
     atomic_uint_fast32_t datapoint_count;
     atomic_uint_fast32_t datapoint_top;
     atomic_uint_fast32_t datapoint_capacity;
