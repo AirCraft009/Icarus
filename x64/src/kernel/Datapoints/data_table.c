@@ -36,7 +36,7 @@ data_table_t * create_data_table(int capacity) {
 }
 
 
-bool destroy_data_table(data_table_t * data_table, uint32_t table_ind) {
+bool destroy_data_table(data_table_t * data_table) {
     if (!data_table || !data_table->datapoint_ids)
         return false;
 
