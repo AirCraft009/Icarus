@@ -7,7 +7,8 @@
 #
 # Usage:
 #   ./setup-icarus-newlib.sh             download, build and install newlib + stub skeleton
-#   ./setup-icarus-newlib.sh integrate   copy headers and libc.a (with your stubs merged in)
+#                                        (or: make newlib_setup)
+#   make libc_install newlib_integrate                copy headers and libc.a (with your stubs merged in)
 #                                        into the cross compiler's own directories
 #
 # Do not run this with sudo (sudo drops your PATH and the cross compiler is
@@ -436,61 +437,6 @@ smoke_test() {
 }
 
 # --------------------------------------------------------------------------
-# 7. "integrate": copy newlib into the cross compiler's own directories so that
-#    the compiler and linker find headers and libc without any -I/-L flags.
-#    Rebuilds the stubs first, so after editing syscalls.c just run this again.
-# --------------------------------------------------------------------------
-integrate_into_toolchain() {
-    local toolchain_sysroot="$CROSS_PREFIX/$TARGET"
-
-    [ -f "$SYSROOT/lib/libc.a" ] \
-        || die "newlib is not installed in $SYSROOT yet, run this script without arguments first"
-    [ -d "$STUBS_DIR" ] || die "$STUBS_DIR is missing, run this script without arguments first"
-
-    log "Rebuilding stubs"
-    build_stubs
-
-    log "Copying into $toolchain_sysroot"
-    mkdir -p "$toolchain_sysroot/include" "$toolchain_sysroot/lib"
-    cp -a "$SYSROOT/include/." "$toolchain_sysroot/include/"
-
-    # Merge the stubs into the libc.a that goes into the toolchain, so a plain
-    # -lc is enough. The libc.a in $SYSROOT/lib stays untouched, so this is
-    # repeatable.
-    local merged="$BUILD_DIR/libc-with-stubs.a"
-    rm -f "$merged"
-    printf 'create %s\naddlib %s\naddlib %s\nsave\nend\n' \
-        "$merged" "$SYSROOT/lib/libc.a" "$SYSROOT/lib/libicarus-stubs.a" \
-        | "$TARGET-ar" -M
-    "$TARGET-ranlib" "$merged"
-    install -m 644 "$merged" "$toolchain_sysroot/lib/libc.a"
-    install -m 644 "$SYSROOT/lib/libm.a" "$toolchain_sysroot/lib/libm.a"
-
-    # Startup files you put into the stubs directory (crt0.o etc.) come along.
-    local startup_file
-    for startup_file in "$STUBS_DIR"/*.o; do
-        [ -f "$startup_file" ] || continue
-        [ "$(basename "$startup_file")" = "syscalls.o" ] && continue
-        install -m 644 "$startup_file" "$toolchain_sysroot/lib/"
-    done
-
-    log "Checking that the compiler finds everything on its own"
-    if link_test -- -lc -lgcc; then
-        echo "link test passed without any -I/-L flags"
-    else
-        echo "warning: the plain link test failed, see output above" >&2
-    fi
-
-    cat <<EOF
-
-Copied into the toolchain:
-  headers:  $toolchain_sysroot/include
-  libs:     $toolchain_sysroot/lib/{libc.a (with stubs),libm.a}
-After editing $STUBS_DIR/syscalls.c run:  $0 integrate
-EOF
-}
-
-# --------------------------------------------------------------------------
 
 setup_everything() {
     check_prerequisites
@@ -507,10 +453,11 @@ setup_everything() {
 Done.
   headers:   $SYSROOT/include
   libc/libm: $SYSROOT/lib/{libc.a,libm.a}
-  stubs:     $STUBS_DIR/syscalls.c  (edit, then: make -C $STUBS_DIR install)
+  stubs:     $STUBS_DIR/syscalls.c
 
-To use it without extra compiler flags, copy it into the cross compiler:
-  $0 integrate
+To use it without extra compiler flags, copy it into the cross compiler
+(run in the project root):
+  make libc_install newlib_integrate
 EOF
 }
 
@@ -518,11 +465,7 @@ case "${1:-setup}" in
     setup)
         setup_everything
         ;;
-    integrate)
-        check_prerequisites
-        integrate_into_toolchain
-        ;;
     *)
-        die "unknown argument '$1' (use: setup | integrate)"
+        die "unknown argument '$1' (use: setup, integration is: make libc_install newlib_integrate)"
         ;;
 esac

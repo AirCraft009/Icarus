@@ -2,7 +2,8 @@ TARGET  := x86_64-icarus
 PREFIX  := $(HOME)/opt/icarus-cross
 CC      := $(PREFIX)/bin/$(TARGET)-gcc
 AR      := $(PREFIX)/bin/$(TARGET)-ar
-BASEDIR := ../../../
+INSTALL_ROOT := $(HOME)/opt/icarus-newlib}
+STUBS_DIR := $(INSTALL_ROOT)/stubs
 
 SOURCES := $(wildcard ./*.c) $(wildcard ./*/*.c)
 OBJECTS := $(SOURCES:src/%.c=build-libc/%.o)
