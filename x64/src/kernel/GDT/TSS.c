@@ -2,7 +2,8 @@
 // Created by Mxsxll on 21.09.2026.
 //
 
-#include "../include/icarus-libc/string.h"
+#include <string.h>
+
 #include "kernel_helper.h"
 #include "../GDT/Tss.h"
 #include "kernel/Memory/PMM/phys_alloc.h"
