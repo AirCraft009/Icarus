@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 
-
+#define DATAPOINT_EXIT_FAILED (-1)
 typedef int exit_code_t;
 
 typedef exit_code_t (io_write) (void * writable, uint8_t *data, uint64_t len, uint64_t offset);

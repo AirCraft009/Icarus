@@ -50,9 +50,12 @@ int syscall_init() {
 /**
  * writes data at 'buf' with length 'len' to a data_consumer 'output_id'
  */
-long syscall_write(uint64_t data_id, uint8_t *buf, uint64_t len) {
+long syscall_write(int data_id, uint8_t *buf, uint64_t len) {
     // for now js write to console and ignore the output_id
+
     tlocal_storage_t * fs = (tlocal_storage_t *) rdmsr(MSR_FSBASE);
+    if (data_id > fs->thread->data_table->datapoint_capacity)
+        return -1;
     struct DATAPOINT_DESCRIPTOR entry = fs->thread->data_table->datapoint_ids[data_id];
     datapoint_write(entry.datapoint_id, buf, len, entry.offset);
     return 0;
@@ -94,7 +97,7 @@ long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t t
     __asm__ volatile ("sti");
     switch (number) {
         case SYS_WRITE:
-             return syscall_write(first, (uint8_t *) second, third);
+             return syscall_write((int) first, (uint8_t *) second, third);
         case SYS_READ:
             return syscall_read(first, (uint8_t *) second, third);
         case SYS_EXIT_THREAD:

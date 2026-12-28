@@ -110,7 +110,7 @@ _READ_WRITE_RETURN_TYPE _write(int fd, const void *buffer, size_t length)
     (void)fd;
     (void)buffer;
     (void)length;
-    return fail(ENOSYS);
+    return icarus_syscall5(SYS_WRITE, fd, (uint64_t) buffer, length, 0, 0);
 }
 
 _off_t _lseek(int fd, _off_t offset, int whence)

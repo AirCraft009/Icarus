@@ -30,13 +30,13 @@ data_table_t * create_data_table(int capacity) {
     data_table->datapoint_top = DTABLE_START_LEN;
     data_table->ref_count = 1;      // REMINDME: data_table start ref count
     //TODO: place the real std points
-    data_table->datapoint_ids[DTABLE_STDIN].datapoint_id = 1;        // placeholder
-    data_table->datapoint_ids[DTABLE_STDIN].offset = 0;
+    data_table->datapoint_ids[DTABLE_STDOUT].datapoint_id = 1;        // placeholder
+    data_table->datapoint_ids[DTABLE_STDOUT].offset = 0;
     return data_table;
 }
 
 
-bool destroy_data_table(data_table_t * data_table) {
+bool data_table_destroy(data_table_t * data_table) {
     if (!data_table || !data_table->datapoint_ids)
         return false;
 
@@ -45,7 +45,7 @@ bool destroy_data_table(data_table_t * data_table) {
     return true;
 }
 
-uint32_t register_table_entry(data_table_t * data_table, uint64_t datapoint, uint64_t start_offset) {
+uint32_t data_table_register_entry(data_table_t * data_table, uint64_t datapoint, uint64_t start_offset) {
     if (!data_table || !datapoint_get(datapoint))
         return DTABLE_FAILED_DESCRIPTOR;
 
@@ -57,10 +57,34 @@ uint32_t register_table_entry(data_table_t * data_table, uint64_t datapoint, uin
 }
 
 bool data_table_drop_descriptor(data_table_t * data_table, uint32_t table_ind) {
-    if (!data_table || data_table->datapoint_top <= table_ind)
+    if (!data_table || data_table->datapoint_top <= table_ind || table_ind < DTABLE_START_LEN)
         return false;
 
+    data_table->datapoint_ids[table_ind].datapoint_id = 0;
     --data_table->datapoint_count;
     //TODO: think about implementing ref count to reuse freed slots
     return true;
+}
+
+datapoint_desc_t * data_table_get_datapoint_id(data_table_t * data_table, uint32_t table_ind) {
+    if (!data_table || data_table->datapoint_top <= table_ind)
+        return NULL;
+
+    return &data_table->datapoint_ids[table_ind];
+}
+
+exit_code_t data_table_write_descriptor(data_table_t * data_table, uint32_t table_ind, uint8_t * buf, uint64_t size, uint64_t offset) {
+    if (!data_table || data_table->datapoint_top <= table_ind)
+        return DATAPOINT_EXIT_FAILED;
+    datapoint_desc_t *desc = data_table_get_datapoint_id(data_table, table_ind);
+    if (desc->datapoint_id == 0)
+        return DATAPOINT_EXIT_FAILED;
+
+    // on write exit_code doubles as actual bytes written
+    exit_code_t exit_len = datapoint_write(desc->datapoint_id, buf, size, desc->offset + offset);
+    if (exit_len == DATAPOINT_EXIT_FAILED)
+        return DATAPOINT_EXIT_FAILED;
+
+    desc->offset += (exit_len + offset);
+    return exit_len;
 }

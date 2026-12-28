@@ -8,24 +8,24 @@
 
 #include "stdint.h"
 #define DEFAULT_DATA_TABLE_CAPACITY 20
-#define DTABLE_STDIN 0
 #define DTABLE_STDOUT 1
-#define DTABLE_STDERR 2
-#define DTABLE_STDLOG 3
-#define DTABLE_START_LEN 4
+#define DTABLE_STDIN 2
+#define DTABLE_STDERR 3
+#define DTABLE_STDLOG 4
+#define DTABLE_START_LEN 5
 #define DTABLE_FAILED_DESCRIPTOR UINT32_MAX
 
-struct DATAPOINT_DESCRIPTOR {
+typedef struct DATAPOINT_DESCRIPTOR {
     atomic_uint_fast64_t offset;
-    uint64_t datapoint_id;
-};
+    atomic_uint_fast64_t datapoint_id;
+} datapoint_desc_t;
 
 
 typedef struct DATA_TABLE {
     atomic_uint_fast32_t ref_count;
     atomic_uint_fast32_t datapoint_count;
     atomic_uint_fast32_t datapoint_top;
-    atomic_uint_fast32_t datapoint_capacity;
+    atomic_int_fast32_t datapoint_capacity;
     _Atomic(struct DATAPOINT_DESCRIPTOR *) datapoint_ids;
 } data_table_t;
 
