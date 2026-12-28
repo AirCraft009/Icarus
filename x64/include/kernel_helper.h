@@ -59,6 +59,16 @@ static __inline void write_cr3(uint64_t value) {
     __asm__ volatile ("mov %0, %%cr3" : : "r"(value) : "memory");
 }
 
+static __inline uint64_t read_cr4(void){
+    uint64_t value;
+    __asm__ volatile ("mov %%cr4, %0" : "=r"(value));
+    return value;
+}
+
+static __inline void write_cr4(uint64_t value) {
+    __asm__ volatile ("mov %0, %%cr4" : : "r"(value) : "memory");
+}
+
 
 static __inline void pci_set_index(uint32_t index){
     __asm__ volatile ("outl %0, %1"

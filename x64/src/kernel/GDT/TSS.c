@@ -2,12 +2,12 @@
 // Created by Mxsxll on 21.09.2026.
 //
 
-#include <string.h>
 
 #include "kernel_helper.h"
 #include "../GDT/Tss.h"
 #include "kernel/Memory/PMM/phys_alloc.h"
 #include "kernel/util/shellio.h"
+#include "kernel/util/kernel_mem.h"
 
 
 #define TSS_STACK_PAGES  4            // 16 KiB per stack

@@ -7,17 +7,16 @@
 #   make icarus_qemu       boot the existing ISO in QEMU
 #   make icarus_run        clean + integrate newlib (with syscalls.c) + full ISO + QEMU
 #
-#   make libc_build        compile syscalls.c and crt1.S into objects
-#   make libc_install      libc_build + copy the objects into the newlib stubs directory
-#   make libc_clean        remove those objects
+#   make libc_install      copy syscalls.c and the shared syscall header into newlib
+#   make libc_clean        remove those copies
 #
-#   make newlib_setup      download, build and install newlib (setup-icarus-newlib.sh)
-#   make newlib_integrate  copy headers, libraries and startup files into the cross compiler
+#   make newlib_setup      libc_install + download, build and install newlib (newlib-setup.sh)
+#   make newlib_integrate  build stubs and crt1.S, copy headers, libraries and startup files into the cross compiler
 #   make newlib_clean      remove the newlib build output
 #   make newlib_distclean  also remove the downloaded sources and installed newlib (keeps stubs)
 #
 # Overridable: ICARUS_CC, ICARUS_NASM, BUILD_DIR, NEWLIB_ROOT, SYSCALLS_SOURCE,
-#              TARGET, CROSS_PREFIX
+#              SYSCALLS_HEADER, TARGET, CROSS_PREFIX
 
 ICARUS_CC   ?= x86_64-icarus-gcc
 ICARUS_NASM ?= nasm
@@ -47,15 +46,13 @@ SYSCALLS_SOURCE ?= $(LIBC_DIR)/syscalls.c
 
 TARGET              ?= x86_64-icarus
 CROSS_PREFIX        ?= $(HOME)/opt/icarus-cross
-NEWLIB_SETUP_SCRIPT := setup-icarus-newlib.sh
+NEWLIB_SETUP_SCRIPT := newlib-setup.sh
 NEWLIB_BUILD_DIR    := $(NEWLIB_ROOT)/build
 NEWLIB_SYSROOT      := $(NEWLIB_ROOT)/$(TARGET)
 TOOLCHAIN_SYSROOT   := $(CROSS_PREFIX)/$(TARGET)
-CRT1_SOURCE         := $(SOURCE_ROOT)/icarus-libc/crt1.S
-LIBC_BUILD_DIR      := $(BUILD_DIR)/libc
-LIBC_OBJECTS        := $(LIBC_BUILD_DIR)/syscalls.o $(LIBC_BUILD_DIR)/crt1.o
-# -idirafter: shared headers in x64/include are found, but never replace a newlib header.
-STUB_FLAGS          := -O2 -g -Wall -Wextra -isystem $(NEWLIB_SYSROOT)/include -idirafter $(INCLUDE_DIR)
+CRT1_SOURCE         := $(LIBC_DIR)/crt1.S
+SYSCALLS_HEADER     ?= $(INCLUDE_DIR)/syscalls_definitions.h
+INSTALLED_HEADER    := $(NEWLIB_SYSROOT)/include/$(notdir $(SYSCALLS_HEADER))
 MERGED_LIBC         := $(NEWLIB_BUILD_DIR)/libc-with-stubs.a
 
 INCLUDE_FLAGS := -I$(INCLUDE_DIR)/ -I$(LIBC_INCLUDE_DIR)/
@@ -71,8 +68,8 @@ LINK_FLAGS := -m64 -nostdlib -static -no-pie -fno-pie -fno-pic \
 find_sources = $(sort $(shell find $(1) -name '*.c' -o -name '*.S' -o -name '*.asm'))
 
 KERNEL_SOURCES := $(call find_sources,$(KERNEL_DIR))
-# syscalls.c belongs to newlib (see libc_install), so the kernel does not compile it.
-LIBC_SOURCES   := $(filter-out $(SYSCALLS_SOURCE),$(call find_sources,$(LIBC_DIR)))
+# syscalls.c and crt1.S belong to userspace, so the kernel does not compile them.
+LIBC_SOURCES   := $(filter-out $(SYSCALLS_SOURCE) %/crt1.S,$(call find_sources,$(LIBC_DIR)))
 
 # x64/src/kernel/file.c -> build/obj/kernel/file.c.o
 KERNEL_OBJECTS := $(patsubst $(SOURCE_ROOT)/%,$(OBJECT_DIR)/%.o,$(KERNEL_SOURCES) $(LIBC_SOURCES))
@@ -80,7 +77,7 @@ KERNEL_OBJECTS := $(patsubst $(SOURCE_ROOT)/%,$(OBJECT_DIR)/%.o,$(KERNEL_SOURCES
 .DEFAULT_GOAL := icarus_kernel
 .DELETE_ON_ERROR:
 .PHONY: icarus_kernel icarus_iso icarus_full_iso icarus_clean icarus_stage icarus_user
-.PHONY: libc_build libc_install libc_clean icarus_qemu icarus_run
+.PHONY: libc_install libc_clean icarus_qemu icarus_run
 .PHONY: newlib_setup newlib_integrate newlib_clean newlib_distclean
 
 # ---------------------------------------------------------------- icarus
@@ -149,33 +146,18 @@ $(OBJECT_DIR)/%.asm.o: $(SOURCE_ROOT)/%.asm Makefile
 
 # ------------------------------------------------------------------ libc
 
-libc_build libc_install: export PATH := $(CROSS_PREFIX)/bin:$(PATH)
-
-libc_build: $(LIBC_OBJECTS)
-
-# -MD also records headers found through -idirafter, so a changed shared header rebuilds.
-$(LIBC_BUILD_DIR)/syscalls.o: $(SYSCALLS_SOURCE) Makefile
-	@mkdir -p $(@D)
-	$(TARGET)-gcc $(STUB_FLAGS) -MD -MP -c $< -o $@
-
-$(LIBC_BUILD_DIR)/crt1.o: $(CRT1_SOURCE) Makefile
-	@mkdir -p $(@D)
-	$(TARGET)-gcc -c $< -o $@
-
--include $(LIBC_BUILD_DIR)/syscalls.d
-
-libc_install: libc_build
-	mkdir -p $(STUBS_DIR)
-	cp $(LIBC_OBJECTS) $(STUBS_DIR)/
+libc_install:
+	mkdir -p $(STUBS_DIR) $(NEWLIB_SYSROOT)/include
+	cp $(SYSCALLS_SOURCE) $(STUBS_DIR)/syscalls.c
+	cp $(SYSCALLS_HEADER) $(INSTALLED_HEADER)
 
 libc_clean:
-	rm -rf $(LIBC_BUILD_DIR)
-	rm -f $(STUBS_DIR)/syscalls.o $(STUBS_DIR)/crt1.o
+	rm -f $(STUBS_DIR)/syscalls.c $(STUBS_DIR)/syscalls.o $(INSTALLED_HEADER)
 
 # ---------------------------------------------------------------- newlib
 
 # MAKEFLAGS is removed so newlib's own build is not affected by the flags of this make.
-newlib_setup:
+newlib_setup: libc_install
 	env -u MAKEFLAGS -u MAKELEVEL TARGET='$(TARGET)' INSTALL_ROOT='$(NEWLIB_ROOT)' \
 		CROSS_PREFIX='$(CROSS_PREFIX)' bash $(NEWLIB_SETUP_SCRIPT)
 
@@ -183,20 +165,22 @@ newlib_integrate: export PATH := $(CROSS_PREFIX)/bin:$(PATH)
 
 newlib_integrate:
 	@test -f $(NEWLIB_SYSROOT)/lib/libc.a || { echo "error: newlib is not installed, run: make newlib_setup" >&2; exit 1; }
-	@test -f $(STUBS_DIR)/syscalls.o && test -f $(STUBS_DIR)/crt1.o || { echo "error: objects missing, run: make libc_install" >&2; exit 1; }
+	$(MAKE) -C $(STUBS_DIR) TARGET=$(TARGET) PREFIX=$(NEWLIB_ROOT) install
 	mkdir -p $(TOOLCHAIN_SYSROOT)/include $(TOOLCHAIN_SYSROOT)/lib $(NEWLIB_BUILD_DIR)
 	cp -a $(NEWLIB_SYSROOT)/include/. $(TOOLCHAIN_SYSROOT)/include/
 	rm -f $(MERGED_LIBC)
-	printf 'create %s\naddlib %s\naddmod %s\nsave\nend\n' $(MERGED_LIBC) \
-		$(NEWLIB_SYSROOT)/lib/libc.a $(STUBS_DIR)/syscalls.o | $(TARGET)-ar -M
+	printf 'create %s\naddlib %s\naddlib %s\nsave\nend\n' $(MERGED_LIBC) \
+		$(NEWLIB_SYSROOT)/lib/libc.a $(NEWLIB_SYSROOT)/lib/libicarus-stubs.a | $(TARGET)-ar -M
 	$(TARGET)-ranlib $(MERGED_LIBC)
 	install -m 644 $(MERGED_LIBC) $(TOOLCHAIN_SYSROOT)/lib/libc.a
 	install -m 644 $(NEWLIB_SYSROOT)/lib/libm.a $(TOOLCHAIN_SYSROOT)/lib/libm.a
 	@# Startup files in the stubs directory (crt1.o etc.) come along.
 	@set -e; for startup_file in $(STUBS_DIR)/*.o; do \
+		[ -f "$$startup_file" ] || continue; \
 		[ "$${startup_file##*/}" = syscalls.o ] && continue; \
 		install -m 644 "$$startup_file" $(TOOLCHAIN_SYSROOT)/lib/; \
 	done
+	$(TARGET)-gcc -c $(CRT1_SOURCE) -o $(TOOLCHAIN_SYSROOT)/lib/crt1.o
 	@# gcc asks for crtbeginT.o with -static; a copy of its own crtbegin.o serves as that.
 	@crtbegin_file="$$($(TARGET)-gcc -print-file-name=crtbegin.o)"; \
 		test -f "$$crtbegin_file" || { echo "error: GCC's crtbegin.o not found" >&2; exit 1; }; \

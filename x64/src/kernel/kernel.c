@@ -22,6 +22,7 @@
 #include "kernel/Processes/Process.h"
 #include "kernel/Processes/thread.h"
 #include "kernel/Processes/Scheduling/scheduler.h"
+#include "kernel/System/system.h"
 #include "kernel/util/Files/elf.h"
 #include "kernel/util/Files/tar.h"
 #include "syscall/syscall.h"
@@ -83,6 +84,8 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     Datapoint_init();
     if (ps2_controller_init() != 0)
         Iprintf("The PS2 Controller doesn't work\n");
+
+    set_cpu_env();
 
     Iprintf("Ticks per Ms: (%i)\n", LAPIC_TICKS_PER_MS);
     page_in(Kernel_PML4_TABLE, (void *)0xB8000, (void *)0xB8000, DEFAULT_PAGE_SIZE, PT_WRITEABLE | 1 <<PT_USER_ACCESS_SHIFT);
