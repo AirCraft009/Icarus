@@ -3,10 +3,10 @@ extern syscall_handler
 
 user_rsp_scratch equ 0x10
 kernel_rsp       equ 0x8
+VGA_1            equ 0xFFFFFFFF800B8000
 
 syscall_entry:
     ; stop interrupts during critical section
-
     swapgs
     mov [gs:user_rsp_scratch], rsp
     mov rsp, [gs:kernel_rsp]
@@ -26,8 +26,7 @@ syscall_entry:
     mov rdi, rax
 
     call syscall_handler                ; result in rax
-    cls
-
+    cli
 
     add rsp, 8                          ; drop padding
     pop r11                             ; user RFLAGS

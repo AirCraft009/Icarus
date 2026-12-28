@@ -59,6 +59,7 @@ pcb_t * init_process
     // map 1 page for the syscall stack
     // get's expanded to 4 if used
     //TODO replace with reserved virt mem that is allocated on #PF
+    //TODO: impl per stack and swap where gs points to for each
     thread_map
     (
         thread,

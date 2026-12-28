@@ -69,6 +69,14 @@ static __inline void write_cr4(uint64_t value) {
     __asm__ volatile ("mov %0, %%cr4" : : "r"(value) : "memory");
 }
 
+/**
+ *reads the ptr to the tlocal struct used  by the current thread
+ */
+static __inline uintptr_t read_tlocal(void){
+    uintptr_t value;
+    __asm__ volatile ("mov %%fs:0x0 , %0" : "=r"(value));
+    return value;
+}
 
 static __inline void pci_set_index(uint32_t index){
     __asm__ volatile ("outl %0, %1"
