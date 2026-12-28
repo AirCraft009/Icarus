@@ -21,7 +21,8 @@ data_functions vga_io_funcs =
 
 exit_code_t vga_write (void * writeable, uint8_t * data, uint64_t length, uint64_t offset) {
     write_str_len(data, offset, length);
-    return 0;
+    // TODO: unify and either choose int or uint64_t
+    return length;
 }
 exit_code_t vga_read (void * readable, uint8_t * data, uint64_t length, uint64_t offset) {
     return 0;

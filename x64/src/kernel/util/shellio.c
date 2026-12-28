@@ -19,8 +19,9 @@
 #include <string.h>
 
 
-const uint16_t COLS = 80;
-const uint16_t ROWS= 25;
+#define COLS 80
+#define ROWS 25
+#define VID_MEM_SIZE (COLS * ROWS)
 #define videoMemStart KERNEL_PHYS_TO_VIRT(0xB8000)
 #define videoMemEnd  KERNEL_PHYS_TO_VIRT(0xB8000 + (COLS * ROWS) * 2)
 static cursor curs;
@@ -71,6 +72,7 @@ void write_str(char *str, cursor *cur) {
 }
 
 void write_str_len(uint8_t *str, uint64_t offset, uint64_t len) {
+    offset %= VID_MEM_SIZE;
     cursor cur = {offset % COLS, offset / COLS};
     for (uint64_t i = 0; i < len; i++) {
         write_c(*str++, &cur);
