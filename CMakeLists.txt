@@ -93,6 +93,9 @@ add_executable(Icarus_kernel
         x64/src/kernel/Datapoints/data_table.c
         x64/src/kernel/util/imutex.c
         x64/include/kernel/util/imutex.h
+        x64/src/icarus-libc/kernel_mem.c
+        x64/include/kernel/util/kernel_mem.h
+        x64/src/kernel/System/system.c
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include
