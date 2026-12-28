@@ -5,8 +5,9 @@
 #ifndef ICARUS_DATA_TABLE_H
 #define ICARUS_DATA_TABLE_H
 #include <stdatomic.h>
-
+#include "kernel/Datapoints/Datapoint.h"
 #include "stdint.h"
+
 #define DEFAULT_DATA_TABLE_CAPACITY 20
 #define DTABLE_STDOUT 1
 #define DTABLE_STDIN 2
@@ -30,5 +31,6 @@ typedef struct DATA_TABLE {
 } data_table_t;
 
 data_table_t * create_data_table(int capacity);
+exit_code_t data_table_write_descriptor(data_table_t * data_table, uint32_t table_ind, uint8_t * buf, uint64_t size, uint64_t offset);
 
 #endif //ICARUS_DATA_TABLE_H

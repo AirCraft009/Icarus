@@ -6,10 +6,9 @@
 
 #include "assert.h"
 #include "stdlib.h"
-#include "kernel/Datapoints/Datapoint.h"
 #include "kernel/Datapoints/datapoint_registry.h"
 #include "kernel/Memory/alloc.h"
-
+#include "kernel/util/shellio.h"
 
 
 data_table_t * create_data_table(int capacity) {
@@ -76,6 +75,7 @@ datapoint_desc_t * data_table_get_datapoint_id(data_table_t * data_table, uint32
 exit_code_t data_table_write_descriptor(data_table_t * data_table, uint32_t table_ind, uint8_t * buf, uint64_t size, uint64_t offset) {
     if (!data_table || data_table->datapoint_top <= table_ind)
         return DATAPOINT_EXIT_FAILED;
+   // Iprintf("off: %x", table_ind);
     datapoint_desc_t *desc = data_table_get_datapoint_id(data_table, table_ind);
     if (desc->datapoint_id == 0)
         return DATAPOINT_EXIT_FAILED;
