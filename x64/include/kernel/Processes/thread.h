@@ -89,8 +89,8 @@ typedef struct THREAD_CONTROL_BLOCK {
     // extract mapped / owned mem from here
     page_map_l4_entry *page_table;  // physical addr of pml4 table
     bool swapgs;
-    // REMINDME: !!!!!! DO NOT CHANGE LAYOUT OR ADD VARIABLES !!!!!!
-    struct THREAD_LOCAL_STORAGE * fs_base;                 // TODO: implement fs for per thread local storage
+    // REMINDME: !!!!!! DO NOT CHANGE LAYOUT OR ADD VARIABLES END !!!!!!
+    struct THREAD_LOCAL_STORAGE * fs_base;                 // TODO: implement fs for per thread local storage; move other vars for less padding
     thread_mem_info mem_info;
     // Memory management information
     data_table_t * data_table;

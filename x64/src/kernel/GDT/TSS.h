@@ -23,7 +23,7 @@ typedef struct __attribute__((packed)) {
     uint16_t reserved3;
     uint16_t iomap_base;
 } tss_t;
-
+extern const void * KERNEL_STACK_TOP;
 
 void init_tss(tss_t *tss);
 #endif //ICARUS_TSS_H

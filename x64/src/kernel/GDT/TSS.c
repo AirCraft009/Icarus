@@ -13,6 +13,9 @@
 #define TSS_STACK_PAGES  4            // 16 KiB per stack
 #define TSS_IOPB_OFFSET  0x0067       // == sizeof(TSS)-1 == no I/O bitmap
 
+const void * KERNEL_STACK_TOP;
+// 0xffffffff80110d47
+
 /**
  * Allocate a stack and return its top (stacks grow down)
 **/
@@ -35,6 +38,7 @@ void init_tss(tss_t * tss) {
     const uint64_t rsp0 = tss_alloc_stack();
     Iprintf("TSS - RSP STACK: (%x)\n", rsp0);
     tss->rsp0 = rsp0;
+    KERNEL_STACK_TOP = (void *) rsp0;
 
     // RSP1 / RSP2 unused (left at 0) bc only ring 0 & 3 are used
 

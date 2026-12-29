@@ -75,6 +75,7 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
 
     wrmsr(MSR_FSBASE,(uint64_t) next_tcb->fs_base);
     next_tcb->state = THREAD_RUNNING;
+    Iprintf("tcb: (%x)\n", next_tcb->registers.psp.rip);
 
     running_tcb = next_tcb;
     // send the EOI as late as possible

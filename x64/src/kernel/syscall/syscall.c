@@ -51,6 +51,7 @@ int syscall_init() {
  * writes data at 'buf' with length 'len' to a data_consumer 'output_id'
  */
 long syscall_write(int data_id, uint8_t *buf, uint64_t len) {
+    //return 0;
     // for now js write to console and ignore the output_id
     tlocal_storage_t * fs = (tlocal_storage_t *) read_tlocal();
     data_table_write_descriptor(fs->thread->data_table, data_id, buf, len, 0);
@@ -108,7 +109,6 @@ long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t t
 
     __asm__ volatile ("sti");
     long res = syscall_fork(number, first, second, third, fourth, fifth);
-    //tls->thread->swapgs = false;
     return res;
 }
 

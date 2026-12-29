@@ -59,7 +59,7 @@ INCLUDE_FLAGS := -I$(INCLUDE_DIR)/ -I$(LIBC_INCLUDE_DIR)/
 
 C_FLAGS := -m64 -ffreestanding -fno-pie -fno-pic -fno-stack-protector \
            -fno-asynchronous-unwind-tables -mno-red-zone -mgeneral-regs-only \
-           -Wall -Wextra -mcmodel=kernel $(INCLUDE_FLAGS)
+           -Wall -Wextra -mcmodel=kernel $(INCLUDE_FLAGS) -g
 ASM_FLAGS  := -m64 $(INCLUDE_FLAGS)
 NASM_FLAGS := -f elf64 $(INCLUDE_FLAGS)
 LINK_FLAGS := -m64 -nostdlib -static -no-pie -fno-pie -fno-pic \
@@ -98,6 +98,9 @@ icarus_clean:
 icarus_qemu:
 	$(QEMU) $(QEMU_FLAGS)
 
+icarus_qemu_debug:
+	$(QEMU) $(QEMU_FLAGS) -s -S
+
 # Separate make calls keep this order, even with -j.
 icarus_run:
 	$(MAKE) icarus_clean
@@ -105,6 +108,13 @@ icarus_run:
 	$(MAKE) newlib_integrate
 	$(MAKE) icarus_full_iso
 	$(MAKE) icarus_qemu
+
+icarus_run_debug:
+	$(MAKE) icarus_clean
+	$(MAKE) libc_install
+	$(MAKE) newlib_integrate
+	$(MAKE) icarus_full_iso
+	$(MAKE) icarus_qemu_debug
 
 # Internal: the ISO directory is recreated so no old initramfs ends up in a new ISO.
 icarus_stage: $(KERNEL_ELF)

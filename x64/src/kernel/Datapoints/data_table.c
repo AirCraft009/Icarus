@@ -77,7 +77,7 @@ exit_code_t data_table_write_descriptor(data_table_t * data_table, uint32_t tabl
         return DATAPOINT_EXIT_FAILED;
    // Iprintf("off: %x", table_ind);
     datapoint_desc_t *desc = data_table_get_datapoint_id(data_table, table_ind);
-    if (desc->datapoint_id == 0)
+    if (desc == NULL)
         return DATAPOINT_EXIT_FAILED;
 
     // on write exit_code doubles as actual bytes written
