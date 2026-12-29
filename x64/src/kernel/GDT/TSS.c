@@ -14,7 +14,7 @@
 #define TSS_IOPB_OFFSET  0x0067       // == sizeof(TSS)-1 == no I/O bitmap
 
 const void * KERNEL_STACK_TOP;
-// 0xffffffff80110d47
+// ffffffff80116010
 
 /**
  * Allocate a stack and return its top (stacks grow down)

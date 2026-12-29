@@ -36,9 +36,9 @@ _switch_threads:
     mov cr3, r15
 
     mov rsp, qword [rdi + 144]       ; kernel thread: build below its saved rsp
-    test byte [rdi + 128], 8         ; returning to ring 3?
+    test byte [rdi + 128], 3         ; returning to ring 3?
     jz .stack_ready
-    mov rsp, KERNEL_STACK_TOP        ; user thread: never use the user stack here
+    mov rsp, qword [KERNEL_STACK_TOP]        ; user thread: never use the user stack here
     .stack_ready:
 
     push qword [rdi + 152]       ; ss

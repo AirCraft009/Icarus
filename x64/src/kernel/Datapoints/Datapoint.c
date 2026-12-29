@@ -9,7 +9,9 @@
 #include "kernel/util/hash_table.h"
 #include "kernel/util/shellio.h"
 
-hash_table_t * map_table;
+static hash_table_t * map_table; // ffffffff80116000 ffffffff80116000
+// first set: 0xffffffff80107015 -> FFFFFF00000006A0
+// second set: 0xffffffff8010d6c1 -> 7FFFFFFFFFF0
 uint64_t DATA_ID = 1;
 
 int Datapoint_init() {

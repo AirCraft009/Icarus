@@ -72,13 +72,11 @@ void write_str(char *str, cursor *cur) {
 }
 
 void write_str_len(uint8_t *str, uint64_t offset, uint64_t len) {
-    return;
     offset %= VID_MEM_SIZE;
     cursor cur = {offset % COLS, offset / COLS};
     for (uint64_t i = 0; i < len; i++) {
         write_c(*str++, &cur);
     }
-    //1109c9
 }
 
 void vprintf(cursor *cur, char *format, va_list args) {
