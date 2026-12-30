@@ -50,7 +50,7 @@ int syscall_init() {
 /**
  * writes data at 'buf' with length 'len' to a data_consumer 'output_id'
  */
-long syscall_write(int data_id, uint8_t *buf, uint64_t len) {
+uint64_t syscall_write(int data_id, uint8_t *buf, uint64_t len) {
     //return 0;
     // for now js write to console and ignore the output_id
     lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
@@ -61,7 +61,7 @@ long syscall_write(int data_id, uint8_t *buf, uint64_t len) {
 /**
  * read data into 'buf' with length 'len' to a data_consumer 'output_id'
  */
-long syscall_read(uint64_t data_id, uint8_t *buf, uint64_t len) {
+uint64_t syscall_read(uint64_t data_id, uint8_t *buf, uint64_t len) {
     // for now js write to console and ignore the output_id
     lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
     struct DATAPOINT_DESCRIPTOR entry = gs->current_thread->data_table->datapoint_ids[data_id];
@@ -69,22 +69,35 @@ long syscall_read(uint64_t data_id, uint8_t *buf, uint64_t len) {
     return 0;
 }
 
-long syscall_exit_thread() {
+uint64_t syscall_get_pid() {
+    lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
+    return gs->current_thread->pid;
+}
+
+uint64_t syscall_exit_thread() {
     return 0;
 }
 
-long syscall_exit_process() {
-    tcb_t * tcb = scheduler_get_current_thread();
-    process_exit(tcb->pid);
+uint64_t syscall_exit_process() {
+    lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
+    process_exit(gs->current_thread->pid);
     return 0;
 }
-long syscall_fexit_process() {
-    tcb_t * tcb = scheduler_get_current_thread();
-    process_fexit(tcb->pid);
+uint64_t syscall_fexit_process() {
+    lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
+    process_fexit(gs->current_thread->pid);
     return 0;
 }
 
-long syscall_fork(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
+uint64_t syscall_kill(uint64_t pid, uint64_t sig) {
+    if (pid == 0)
+        return 0;
+
+    //TODO: actual kill signal.
+    return process_fexit(pid);
+}
+
+uint64_t syscall_fork(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
     switch (number) {
         case SYS_WRITE:
             return syscall_write((int) first, (uint8_t *) second, third);
@@ -96,6 +109,10 @@ long syscall_fork(uint64_t number, uint64_t first, uint64_t second,uint64_t thir
             return syscall_fexit_process();
         case SYS_EXIT:
             return syscall_exit_process();
+        case SYS_GET_PID:
+            return syscall_get_pid();
+        case SYS_KILL:
+            return syscall_kill(first, second);
         case SYS_EMPTY:
             return 0;
         default:
@@ -103,12 +120,12 @@ long syscall_fork(uint64_t number, uint64_t first, uint64_t second,uint64_t thir
     }
 }
 
-long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
+uint64_t syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth) {
     if (syscall_check_init() != 0)
-        return 0x100;
+        return 0;
 
     __asm__ volatile ("sti");
-    long res = syscall_fork(number, first, second, third, fourth, fifth);
+    uint64_t res = syscall_fork(number, first, second, third, fourth, fifth);
     return res;
 }
 
@@ -142,4 +159,3 @@ int syscall_check_init() {
     }
     return 0;
 }
-

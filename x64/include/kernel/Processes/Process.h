@@ -62,4 +62,5 @@ struct_page_t * process_map
 
 int process_fexit(PID_t pid);
 void process_exit(PID_t pid);
+pcb_t * process_from_pid(PID_t pid);
 #endif //ICARUS_PROCESS_H

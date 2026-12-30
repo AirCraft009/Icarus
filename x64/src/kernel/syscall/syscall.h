@@ -41,7 +41,7 @@ _Static_assert(USER_DATA_SELECTOR == STAR_SYSRET_BASE + 0x8, "sysret loads SS = 
 _Static_assert(USER_CODE_SELECTOR == STAR_SYSRET_BASE + 0x10, "64-bit sysret loads CS = base + 16");
 
 int syscall_init();
-long syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth);
+uint64_t syscall_handler(uint64_t number, uint64_t first, uint64_t second,uint64_t third, uint64_t fourth, uint64_t fifth);
 
 
 #endif //ICARUS_SYSCALL_H

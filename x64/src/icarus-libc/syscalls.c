@@ -20,11 +20,11 @@
 #include "syscalls_definitions.h"
 #include <stdint.h>
 
-static inline long icarus_syscall5(uint64_t number, uint64_t first, uint64_t second, uint64_t third, uint64_t fourth, uint64_t fifth)
+static inline uint64_t icarus_syscall5(uint64_t number, uint64_t first, uint64_t second, uint64_t third, uint64_t fourth, uint64_t fifth)
 {
     register long rfourth __asm__("r10") = fourth;
     register long rfifth __asm__("r8") = fifth;
-    long result;
+    uint64_t result;
     __asm__ volatile ("syscall"
                       : "=a"(result)
                       : "a"(number), "D"(first), "S"(second), "d"(third), "r"(rfourth), "r"(rfifth)
@@ -53,14 +53,17 @@ void _exit(int status)
 
 pid_t _getpid(void)
 {
-    return fail(ENOSYS);
+    uint64_t pid = icarus_syscall5(SYS_GET_PID, 0, 0, 0, 0, 0);
+    if (pid == 0)
+        return fail(EPERM);
+    return pid;
 }
 
 int _kill(pid_t pid, int signal_number)
 {
     (void)pid;
-    (void)signal_number;
-    return fail(ENOSYS);
+    (void)signal_number;                //TODO: impl real signals
+    return icarus_syscall5(SYS_KILL, pid, signal_number, 0, 0, 0);
 }
 
 pid_t _fork(void)

@@ -12,6 +12,8 @@
 #define SYS_EXIT 5
 #define SYS_WRITE_OFFSET 0x6
 #define SYS_READ_OFFSET 0x7
+#define SYS_GET_PID 0x8
+#define SYS_KILL 0x9
 #define SYS_EMPTY 0xFF
 
 #endif
