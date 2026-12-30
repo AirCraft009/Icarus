@@ -70,11 +70,11 @@ static __inline void write_cr4(uint64_t value) {
 }
 
 /**
- *reads the ptr to the tlocal struct used  by the current thread
+ *reads the ptr to the lcore_ktable currently in use
  */
-static __inline uintptr_t read_tlocal(void){
+static __inline uintptr_t read_gs(void){
     uintptr_t value;
-    __asm__ volatile ("mov %%fs:0x0 , %0" : "=r"(value));
+    __asm__ volatile ("mov %%gs:0x0 , %0" : "=r"(value));
     return value;
 }
 

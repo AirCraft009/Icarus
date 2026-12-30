@@ -15,6 +15,7 @@
 
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/paging.h"
+#include "kernel/syscall/core_information_table.h"
 #include "kernel/util/shellio.h"
 
 static inline uint16_t saturating_sub16(uint16_t a, uint16_t b)
@@ -73,10 +74,10 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
         };
     }
 
-    wrmsr(MSR_FSBASE,(uint64_t) next_tcb->fs_base);
     next_tcb->state = THREAD_RUNNING;
     //Iprintf("tcb: (%x)\n", next_tcb->registers.psp.rip);
-
+    lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
+    gs->current_thread = next_tcb;
     running_tcb = next_tcb;
     // send the EOI as late as possible
     //Iprintf("CR3: %x\n", next_tcb->page_table);

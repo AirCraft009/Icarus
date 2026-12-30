@@ -53,8 +53,8 @@ int syscall_init() {
 long syscall_write(int data_id, uint8_t *buf, uint64_t len) {
     //return 0;
     // for now js write to console and ignore the output_id
-    tlocal_storage_t * fs = (tlocal_storage_t *) read_tlocal();
-    data_table_write_descriptor(fs->thread->data_table, data_id, buf, len, 0);
+    lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
+    data_table_write_descriptor(gs->current_thread->data_table, data_id, buf, len, 0);
     return 0;
 }
 
@@ -63,8 +63,8 @@ long syscall_write(int data_id, uint8_t *buf, uint64_t len) {
  */
 long syscall_read(uint64_t data_id, uint8_t *buf, uint64_t len) {
     // for now js write to console and ignore the output_id
-    tlocal_storage_t * fs = (tlocal_storage_t *) rdmsr(MSR_FSBASE);
-    struct DATAPOINT_DESCRIPTOR entry = fs->thread->data_table->datapoint_ids[data_id];
+    lcore_ktable_t * gs = (lcore_ktable_t *) read_gs();
+    struct DATAPOINT_DESCRIPTOR entry = gs->current_thread->data_table->datapoint_ids[data_id];
     datapoint_read(entry.datapoint_id, buf, len, entry.offset);
     return 0;
 }
