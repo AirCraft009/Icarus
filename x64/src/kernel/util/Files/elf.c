@@ -58,6 +58,7 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
         uint64_t segment_base     = p_headers[i].p_vaddr - offset_in_page;
         uint64_t segment_pages    = ALIGN_UP(offset_in_page + p_headers[i].p_memsz, DEFAULT_PAGE_SIZE) / DEFAULT_PAGE_SIZE;
 
+
         struct_page_t * sp = ialloc_frames(segment_pages, DEFAULT_PAGE);
 
         if (sp == (void *) FRAME_ALLOC_FAILED)
@@ -76,13 +77,28 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
                 return NULL;
         }
 
-        //TODO: fix the memcpy wrongfully polluting mem after the frame_start.
-        // fix= copy each frame separately or map the process bindings into kernel page_table and then map contig.
-        uint8_t * frame_start = (uint8_t *) KERNEL_PHYS_TO_VIRT(sp->page_addr[0]);
-        memset(frame_start, 0, segment_pages * DEFAULT_PAGE_SIZE);
-        memcpy(frame_start + offset_in_page,
-               (uint8_t *) elf_file + p_headers[i].p_offset,
-               p_headers[i].p_filesz);
+
+        const uint8_t *source = (const uint8_t *) elf_file + p_headers[i].p_offset;
+        size_t file_bytes_left = p_headers[i].p_filesz;
+        size_t destination_offset = offset_in_page;   // only non-zero for the first frame
+
+        for (size_t page_index = 0; page_index < segment_pages; page_index++) {
+            uint8_t *frame = (uint8_t *) KERNEL_PHYS_TO_VIRT(sp->page_addr[page_index]);
+            memset(frame, 0, DEFAULT_PAGE_SIZE);      // also covers .bss
+
+            if (file_bytes_left > 0) {
+                size_t chunk_size = DEFAULT_PAGE_SIZE - destination_offset;
+                if (chunk_size > file_bytes_left) {
+                    chunk_size = file_bytes_left;
+                }
+
+                memcpy(frame + destination_offset, source, chunk_size);
+
+                source += chunk_size;
+                file_bytes_left -= chunk_size;
+                destination_offset = 0;
+            }
+        }
     }
     return pcb;
 }

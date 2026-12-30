@@ -271,7 +271,7 @@ struct_page_t * process_map_stack
 
 pcb_t * process_from_pid(PID_t pid) {
     pcb_t * pcb = NULL;
-    if (!hash_table_get(pid_table, pid, (uint64_t *) pcb))
+    if (!hash_table_get(pid_table, pid, (uint64_t *) &pcb))
         return NULL;
 
     return pcb;
