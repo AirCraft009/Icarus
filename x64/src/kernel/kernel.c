@@ -100,9 +100,9 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     create_vga_point();
     keyboard_ps2_init();
 
-    Iprintf("Keyboard initialized\n");
-    __asm__ volatile ("sti");
-    scheduler_start(30);
+    //Iprintf("Keyboard initialized\n");
+    //__asm__ volatile ("sti");
+    //scheduler_start(30);
 
     //TODO: build a table to hold all important subtables and system_statistics
     while (1)

@@ -4,6 +4,7 @@
 
 #include "kernel/Memory/DMA/PCIE.h"
 
+#include "BAR.h"
 #include "kernel/Memory/DMA/ACPI_helpers.h"
 #include "kernel/Memory/DMA/ACPI.h"
 #include "kernel/Memory/DMA/MMIO.h"
@@ -89,7 +90,7 @@ int discoverPCIE() {
                                 uint64_t size = ~(decode_phys_BAR(active_bar) & ~0xF) + 1;
                                 if (size != 0) {
                                     //TODO: decode BARs and write to conf
-                                    //Iprintf("found PCI bar 64bit (%x)[%x] -> bus: (%x) dev: (%x)\n", bar, size, bus, dev_n);
+                                    Iprintf("found PCI bar 64bit (%x)[%x] -> bus: (%x) dev: (%x)\n", bar, size, bus, dev_n);
                                 }
                                 encode_phys_BAR(active_bar, addr);
                                 // increment bar by again bc 64 bit uses two
@@ -104,7 +105,7 @@ int discoverPCIE() {
                             if (size != 0) {
 
                                 //TODO: decode BARs and write to conf
-                                //Iprintf("found PCI bar 32bit (%x)[%x] -> bus: (%x) dev: (%x)\n", addr, size, bus, dev_n);
+                                Iprintf("found PCI bar 32bit (%x)[%x] -> bus: (%x) dev: (%x)\n", addr, size, bus, dev_n);
 
                             }
                             active_bar[0] = addr;
