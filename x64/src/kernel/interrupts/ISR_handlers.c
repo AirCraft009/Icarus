@@ -115,7 +115,7 @@ void c_isr(
             timer_interrupt_handler(frame);
             break;
 
-        case 33:
+        case PS2_KEYBOARD_INT:
             keyboard_interrupt_handler(frame);
             break;
 

@@ -2,7 +2,7 @@
 // Created by cocon on 02.10.2026.
 //
 
-#include "kernel/Memory/DMA/MMIO.h"
+#include "../../../include/kernel/Memory/MMIO.h"
 
 #include "kernel_helper.h"
 #include "kernel/Memory/memory_mapping.h"

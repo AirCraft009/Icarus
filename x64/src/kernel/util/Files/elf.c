@@ -4,6 +4,7 @@
 
 #include "kernel/util/Files/elf.h"
 
+#include <complex.h>
 #include <stdint.h>
 
 #include "kernel_helper.h"
@@ -54,7 +55,7 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
         //Iprintf("p_header(%x)\n", p_headers[i].p_vaddr);
 
         // load section into mem
-        uint64_t offset_in_page   = p_headers[i].p_vaddr & (DEFAULT_PAGE_SIZE - 1);
+        uint64_t offset_in_page   = p_headers[i].p_vaddr % (DEFAULT_PAGE_SIZE);
         uint64_t segment_base     = p_headers[i].p_vaddr - offset_in_page;
         uint64_t segment_pages    = ALIGN_UP(offset_in_page + p_headers[i].p_memsz, DEFAULT_PAGE_SIZE) / DEFAULT_PAGE_SIZE;
 
@@ -69,7 +70,7 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
             if (page_in
                 (
                     (void *) KERNEL_PHYS_TO_VIRT(pcb->head_thread->page_table),
-                    (void *) p_headers[i].p_vaddr + DEFAULT_PAGE_SIZE * j,
+                    (void *) ALIGN_DOWN(p_headers[i].p_vaddr, DEFAULT_PAGE_SIZE) + DEFAULT_PAGE_SIZE * j,
                     (void *) sp->page_addr[j],
                     DEFAULT_PAGE_SIZE,
                     PT_USER_ACCESS | PT_WRITEABLE
@@ -82,7 +83,9 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
         size_t file_bytes_left = p_headers[i].p_filesz;
         size_t destination_offset = offset_in_page;   // only non-zero for the first frame
 
-        for (size_t page_index = 0; page_index < segment_pages; page_index++) {
+        Iprintf("segments: %x size: %x\n", segment_pages, p_headers[i].p_memsz);
+        for (size_t page_index = 0; page_index < sp->page_count; page_index++) {
+            Iprintf("what?\n");
             uint8_t *frame = (uint8_t *) KERNEL_PHYS_TO_VIRT(sp->page_addr[page_index]);
             memset(frame, 0, DEFAULT_PAGE_SIZE);      // also covers .bss
 

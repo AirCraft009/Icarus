@@ -7,7 +7,7 @@
 #pragma once
 #include "kernel/Drivers/PS2/PS2_Controller.h"
 #include "kernel/interrupts/APIC.h"
-#include "kernel/Memory/DMA/ACPI_helpers.h"
+#include "../../../include/kernel/Memory/ACPI/ACPI_helpers.h"
 #include "kernel/Memory/DMA/MADT.h"
 
 typedef struct MASTER_RECORD_TABLE {

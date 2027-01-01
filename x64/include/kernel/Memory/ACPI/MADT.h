@@ -6,7 +6,7 @@
 #define ICARUS_MADT_H
 #pragma once
 #include "ACPI_helpers.h"
-#include "kernel/Memory/DMA/ACPI.h"
+#include "ACPI.h"
 
 // yes these are duplicate (that's not proper system design you say, why am talking to myself? Have I gone insane und warum in Englisch???)
 

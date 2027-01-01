@@ -36,20 +36,20 @@ add_executable(Icarus_kernel
         x64/include/kernel/util/font.h
         x64/src/kernel/Drivers/USB/USB3.c
         x64/include/kernel/Drivers/USB/USB3.h
-        x64/src/kernel/Memory/DMA/ACPI/ACPI.c
-        x64/include/kernel/Memory/DMA/ACPI.h
-        x64/src/kernel/Memory/DMA/MMIO.c
-        x64/include/kernel/Memory/DMA/MMIO.h
-        x64/include/kernel/Memory/DMA/ACPI_helpers.h
+        x64/src/kernel/Memory/ACPI/ACPI.c
+        x64/include/kernel/Memory/ACPI/ACPI.h
+        x64/src/kernel/Memory/MMIO.c
+        x64/include/kernel/Memory/MMIO.h
+        x64/include/kernel/Memory/ACPI/ACPI_helpers.h
         x64/src/kernel/interrupts/APIC/APIC.c
         x64/include/kernel/interrupts/APIC.h
         x64/include/kernel/util/cpuid_helpers.h
         x64/src/kernel/interrupts/APIC/PIC.c
         x64/include/kernel/interrupts/PIC.h
-        x64/src/kernel/Memory/DMA/ACPI/PCIE.c
-        x64/include/kernel/Memory/DMA/PCIE.h
-        x64/src/kernel/Memory/DMA/ACPI/MADT.c
-        x64/include/kernel/Memory/DMA/MADT.h
+        x64/src/kernel/Memory/ACPI/PCIE.c
+        x64/include/kernel/Memory/ACPI/PCIE.h
+        x64/src/kernel/Memory/ACPI/MADT.c
+        x64/include/kernel/Memory/ACPI/MADT.h
         x64/src/kernel/Drivers/PS2/PS2_Keyboard.c
         x64/include/kernel/Drivers/PS2/PS2_Keyboard.h
         x64/src/kernel/Drivers/PS2/PS2_Controller.c
@@ -96,8 +96,8 @@ add_executable(Icarus_kernel
         x64/src/icarus-libc/kernel_mem.c
         x64/include/kernel/util/kernel_mem.h
         x64/src/kernel/System/system.c
-        x64/src/kernel/Memory/DMA/ACPI/BAR.c
-        x64/src/kernel/Memory/DMA/ACPI/BAR.h
+        x64/src/kernel/Memory/ACPI/BAR.c
+        x64/src/kernel/Memory/ACPI/BAR.h
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include

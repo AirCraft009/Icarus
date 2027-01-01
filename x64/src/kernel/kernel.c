@@ -17,7 +17,8 @@
 #include "kernel/util/cpuid_helpers.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/paging.h"
-#include "kernel/Memory/DMA/MADT.h"
+#include "../../include/kernel/Memory/ACPI/MADT.h"
+#include "../../include/kernel/Memory/ACPI/PCIE.h"
 #include "kernel/Memory/PMM/phys_alloc.h"
 #include "kernel/Processes/Process.h"
 #include "kernel/Processes/thread.h"
@@ -99,6 +100,11 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
 
     create_vga_point();
     keyboard_ps2_init();
+
+    Iprintf("%x PCIE devices: \n", PCIE_DEVICES->dev_count);
+    for (int i = 0; i < PCIE_DEVICES->dev_count; i++) {
+        Iprintf("vendor: (%x), device(%x)\n", PCIE_DEVICES->devices[i].vendor_id, PCIE_DEVICES->devices[i].device_id);
+    }
 
     //Iprintf("Keyboard initialized\n");
     //__asm__ volatile ("sti");

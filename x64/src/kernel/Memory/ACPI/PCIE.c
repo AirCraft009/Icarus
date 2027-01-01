@@ -2,18 +2,18 @@
 // Created by cocon on 06.10.2026.
 //
 
-#include "kernel/Memory/DMA/PCIE.h"
+#include "../../../../include/kernel/Memory/ACPI/PCIE.h"
 
 #include "BAR.h"
 #include "kernel/Memory/DMA/ACPI_helpers.h"
-#include "kernel/Memory/DMA/ACPI.h"
-#include "kernel/Memory/DMA/MMIO.h"
+#include "../../../../include/kernel/Memory/ACPI/ACPI.h"
+#include "../../../../include/kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
 #include "kernel_helper.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"
 
-pci_dev_t * PCIE_DEVICES;
+pcie_dev_list_t * PCIE_DEVICES;
 
 
 uint32_t get_fn_count() {
@@ -70,7 +70,8 @@ int discoverPCIE() {
     Iprintf("discovering PCIE: (%x)\n", &MCFG);
 
     uint32_t fn = get_fn_count();
-    PCIE_DEVICES = Imalloc( sizeof(pci_dev_t) * fn);
+    PCIE_DEVICES = Imalloc(sizeof(pcie_dev_list_t) + sizeof(pci_dev_t) * fn);
+    PCIE_DEVICES->dev_count = fn;
 
     // no MCFG table found, so read w/ the old regs
     if (MCFG.h.Signature[0] == '\0') {
@@ -117,33 +118,42 @@ int discoverPCIE() {
                     if (vendor == 0xFFFF)
                         continue;       // no device here
 
-                    pci_dev_t * conf_dev = &PCIE_DEVICES[ptr];
+                    pci_dev_t * conf_dev = &PCIE_DEVICES->devices[ptr];
                     conf_dev->bus = bus;
                     conf_dev->dev = dev_n;
                     conf_dev->fn = functions;
                     conf_dev->vendor_id = vendor;
                     conf_dev->device_id = dev->vendor_id;
                     conf_dev->subclass = dev->subclass;
-                    conf_dev->header_type = 0;      // endpoint
+                    conf_dev->header_type = type;
 
 
                     if (type == 0) {
                         volatile pci_hdr0_t * endpoint = (volatile pci_hdr0_t *) dev;
+                        int bar_c = 0;
 
                         for (int bar = 0; bar < 6; ++bar) {
+                            int bar_is_valid = 0;
                             volatile uint32_t * active_bar = &endpoint->bar[bar];
+                            uint64_t addr = decode_phys_BAR(active_bar);
+                            if (addr == FRAME_ALLOC_FAILED)
+                                continue;
+
+                            // conf_dev->bar[bar].prefetchable = active_bar[0];
+                            active_bar[0] = 0xFFFFFFFF;
+                            conf_dev->bar[bar_c].prefetchable =  (active_bar[0] >> BAR_PREFETCH_BIT) & 0x1;
+                            conf_dev->bar[bar_c].is_io = active_bar[0] & 0x1;
+                            conf_dev->bar[bar_c].is_64bit = true;
 
                             // write all 1's to upper addr of BAR
                             // the register now contains the size after masking non addr bits
                             if (bar_is_64bit(active_bar)) {
-                                uint64_t addr = decode_phys_BAR(active_bar);
-                                active_bar[0] = 0xFFFFFFFF;
                                 active_bar[1] = 0xFFFFFFFF;
 
                                 uint64_t size = get_BAR_size(active_bar);
                                 if (size != 0) {
-                                    //TODO: decode BARs and write to conf
-                                    Iprintf("found PCI bar 64bit (%x)[%x] -> bus: (%x) dev: (%x) id: {%x}\n", bar, size, bus, dev_n, dev->device_id);
+                                    bar_is_valid = 1;
+                                    //Iprintf("found PCI bar 64bit (%x)[%x] -> bus: (%x) dev: (%x) id: {%x}\n", bar, size, bus, dev_n, dev->device_id);
                                 }
                                 encode_phys_BAR(active_bar, addr);
                                 // increment bar by again bc 64 bit uses two
@@ -151,19 +161,20 @@ int discoverPCIE() {
                                 goto allocate;
                             }
 
-                            uint32_t addr = decode_phys_BAR(active_bar);
-                            active_bar[0] = 0xFFFFFFFF;
+                            conf_dev->bar[bar_c].is_64bit = false;
                             uint32_t size = get_BAR_size(active_bar);
                             if (size != 0) {
-
-                                //TODO: decode BARs and write to conf
-                                Iprintf("found PCI bar 32bit (%x)[%x] -> bus: (%x) dev: (%x) id: {%x}\n", addr, size, bus, dev_n, dev->device_id);
+                                bar_is_valid = 1;
+                                //Iprintf("Active ptr: %x, Active Bar: %x\n", active_bar, active_bar[0]);
+                                //Iprintf("found PCI bar 32bit (%x)[%x] -> bus: (%x) dev: (%x) id: {%x}\n", addr, size, bus, dev_n, dev->device_id);
 
                             }
                             active_bar[0] = addr;
-
                             allocate:
+                                conf_dev->bar[bar_c].base = addr;
+                                conf_dev->bar[bar_c].size = size;
                                 map_mmio(addr, size, PT_WRITEABLE | PT_CACHE_DISABLED);
+                                bar_c += bar_is_valid;
                         }
                     }else {
                         Iprintf("config of Bridge-dev\n");

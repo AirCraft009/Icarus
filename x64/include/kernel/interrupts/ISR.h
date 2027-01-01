@@ -29,5 +29,6 @@ _Static_assert(sizeof(struct interrupt_frame) == 200, "asm/C frame mismatch; cha
 
 
 #define TIMER_INT 0x20
+#define PS2_KEYBOARD_INT 0x21
 
 #endif //ICARUS_ISR_H

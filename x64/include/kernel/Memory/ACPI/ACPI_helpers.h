@@ -7,7 +7,7 @@
 #pragma once
 #include <stdint.h>
 #include "kernel/Memory/PMM/phys_alloc.h"
-#include "kernel/Memory/DMA/ACPI.h"
+#include "ACPI.h"
 
 
 typedef struct __attribute__((packed)) {

@@ -7,7 +7,12 @@
 #pragma once
 #include "ACPI_helpers.h"
 
-extern pci_dev_t * PCIE_DEVICES;
+typedef struct PCIE_DEV_LIST {
+    uint32_t dev_count;
+    pci_dev_t devices[];
+}pcie_dev_list_t;
+
+extern pcie_dev_list_t * PCIE_DEVICES;
 
 int discoverPCIE();
 

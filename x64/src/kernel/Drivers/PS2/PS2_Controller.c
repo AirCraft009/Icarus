@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #include "kernel_helper.h"
-#include "kernel/Memory/DMA/ACPI_helpers.h"
+#include "../../../../include/kernel/Memory/ACPI/ACPI_helpers.h"
 
 #define PS2_DATA_PORT 0x60
 #define PS2_STATUS_REG 0x64         // on reads

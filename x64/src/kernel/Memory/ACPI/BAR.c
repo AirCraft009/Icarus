@@ -64,6 +64,10 @@ uint64_t decode_phys_BAR(volatile uint32_t * bar) {
         return bar_l & BAR_FLAG_MASK;
     }
 
+    if (bar_type != BAR_TYPE_64BIT) {
+        return FRAME_ALLOC_FAILED;
+    }
+
     uint32_t bar_h = bar[1];
     return (uint64_t) bar_h << 32 | (bar_l & BAR_FLAG_MASK);
 }
