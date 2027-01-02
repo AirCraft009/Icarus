@@ -90,7 +90,7 @@ typedef struct pci_dev {
     uint8_t  class_code, subclass, prog_if, revision;
     uint8_t  header_type;
     uint8_t  cap_ptr;         // 0 if none
-    pci_bar_t bar[6];         // decoded
+    pci_bar_t bars[6];         // decoded
 } pci_dev_t;
 
 static __inline volatile void *ecam_addr(uint64_t base, uint8_t start_bus,

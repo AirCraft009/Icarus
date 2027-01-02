@@ -4,6 +4,7 @@
 
 #include "kernel_helper.h"
 #include "page_definitions.h"
+#include "kernel/IO/ACPI/PCIE/NVMe/NVMe.h"
 #include "kernel/GDT/gdt.h"
 #include "kernel/interrupts/APIC.h"
 #include "kernel/interrupts/IDT.h"
@@ -19,7 +20,6 @@
 #include "kernel/Memory/paging.h"
 #include "kernel/IO/ACPI/PCIE/PCIE.h"
 #include "kernel/Processes/Process.h"
-#include "kernel/Processes/Scheduling/scheduler.h"
 #include "kernel/System/system.h"
 #include "kernel/util/Files/elf.h"
 #include "kernel/util/Files/tar.h"
@@ -101,9 +101,10 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     // Iprintf("%x PCIE devices: \n", PCIE_DEVICES->dev_count);
     // for (int i = 0; i < PCIE_DEVICES->dev_count; i++) {
     //     pci_dev_t *dev = &PCIE_DEVICES->devices[i];
-    //     Iprintf("vendor: (%x), device(%x), (%i/%i/%i)\n",
+    //     Iprintf("vendor: (%x), device(%x), bridge: (%b), (%i/%i/%i)\n",
     //         dev->vendor_id,
     //         dev->device_id,
+    //         dev->header_type,
     //         dev->bus,
     //         dev->dev,
     //         dev->fn
@@ -111,6 +112,20 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     // }
 
     //Iprintf("Keyboard initialized\n");
+
+    //TODO: hide behind more storage abstraction
+    pci_dev_t * dev = NVMe_find_controller();
+    if (dev == NULL) {
+        Iprintf("No NVMe controller found\n");
+        __asm__ volatile ("cli; hlt");
+    }
+    Iprintf("NVMe controller: %i/%i/%i",
+        dev->bus,
+        dev->dev,
+        dev->fn
+    );
+
+
     __asm__ volatile ("sti");
     //scheduler_start(30);
 

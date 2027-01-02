@@ -62,6 +62,41 @@ uint32_t get_fn_count() {
         return fn_count;
 }
 
+int decode_bar(pci_dev_t *conf_dev, volatile uint32_t * active_bar, int bar) {
+    uint64_t addr = decode_phys_BAR(active_bar);
+    if (addr == FRAME_ALLOC_FAILED)
+        return bar;
+
+    // conf_dev->bar[bar].prefetchable = active_bar[0];
+    active_bar[0] = 0xFFFFFFFF;
+    conf_dev->bars[(bar)].prefetchable =  (active_bar[0] >> BAR_PREFETCH_BIT) & 0x1;
+    conf_dev->bars[(bar)].is_io = active_bar[0] & 0x1;
+    conf_dev->bars[(bar)].is_64bit = true;
+    uint64_t size = 0;
+
+    // write all 1's to upper addr of BAR
+    // the register now contains the size after masking non addr bits
+    if (bar_is_64bit(active_bar)) {
+        active_bar[1] = 0xFFFFFFFF;
+
+        size = get_BAR_size(active_bar);
+        encode_phys_BAR(active_bar, addr);
+        // increment bar by again bc 64 bit uses two
+        ++bar;
+        goto allocate;
+    }
+
+    conf_dev->bars[(bar)].is_64bit = false;
+    size = get_BAR_size(active_bar);
+    active_bar[0] = addr;
+
+allocate:
+    conf_dev->bars[(bar)].base = addr;
+    conf_dev->bars[(bar)].size = size;
+    map_mmio(addr, size, PT_WRITEABLE | PT_CACHE_DISABLED);
+    return bar;
+}
+
 void bruteforce_bus(uint32_t *ptr, ECAM *ecam, uint64_t base, uint64_t start_bus) {
     for (int bus = ecam->start_pci; bus < ecam->end_pci + 1; ++bus) {
         for (int dev_n = 0; dev_n < 32; ++dev_n) {
@@ -95,61 +130,24 @@ void bruteforce_bus(uint32_t *ptr, ECAM *ecam, uint64_t base, uint64_t start_bus
                 conf_dev->device_id = dev->device_id;
                 conf_dev->subclass = dev->subclass;
                 conf_dev->class_code = dev->class_code;
+                conf_dev->prog_if = dev->prog_if;
+                conf_dev->revision = dev->revision_id;
                 conf_dev->header_type = type;
                 conf_dev->cfg = ecam_addr(base, start_bus, bus, dev_n, fn, 0);
+                conf_dev->cap_ptr = 0;
 
 
                 if (type == 0) {
                     volatile pci_hdr0_t * endpoint = (volatile pci_hdr0_t *) dev;
-                    int bar_c = 0;
-
+                    conf_dev->cap_ptr = endpoint->cap_ptr;
                     for (int bar = 0; bar < 6; ++bar) {
-                        int bar_is_valid = 0;
-                        volatile uint32_t * active_bar = &endpoint->bar[bar];
-                        uint64_t addr = decode_phys_BAR(active_bar);
-                        if (addr == FRAME_ALLOC_FAILED)
-                            continue;
-
-                        // conf_dev->bar[bar].prefetchable = active_bar[0];
-                        active_bar[0] = 0xFFFFFFFF;
-                        conf_dev->bar[bar_c].prefetchable =  (active_bar[0] >> BAR_PREFETCH_BIT) & 0x1;
-                        conf_dev->bar[bar_c].is_io = active_bar[0] & 0x1;
-                        conf_dev->bar[bar_c].is_64bit = true;
-
-                        // write all 1's to upper addr of BAR
-                        // the register now contains the size after masking non addr bits
-                        if (bar_is_64bit(active_bar)) {
-                            active_bar[1] = 0xFFFFFFFF;
-
-                            uint64_t size = get_BAR_size(active_bar);
-                            if (size != 0) {
-                                bar_is_valid = 1;
-                                //Iprintf("found PCI bar 64bit (%x)[%x] -> bus: (%x) dev: (%x) id: {%x}\n", bar, size, bus, dev_n, dev->device_id);
-                            }
-                            encode_phys_BAR(active_bar, addr);
-                            // increment bar by again bc 64 bit uses two
-                            ++bar;
-                            goto allocate;
-                        }
-
-                        conf_dev->bar[bar_c].is_64bit = false;
-                        uint32_t size = get_BAR_size(active_bar);
-                        if (size != 0) {
-                            bar_is_valid = 1;
-                            //Iprintf("Active ptr: %x, Active Bar: %x\n", active_bar, active_bar[0]);
-                            //Iprintf("found PCI bar 32bit (%x)[%x] -> bus: (%x) dev: (%x) id: {%x}\n", addr, size, bus, dev_n, dev->device_id);
-
-                        }
-                        active_bar[0] = addr;
-                    allocate:
-                        conf_dev->bar[bar_c].base = addr;
-                        conf_dev->bar[bar_c].size = size;
-                        map_mmio(addr, size, PT_WRITEABLE | PT_CACHE_DISABLED);
-                        bar_c += bar_is_valid;
+                        bar = decode_bar(conf_dev, &endpoint->bar[bar], bar);
                     }
                 }else {
                     volatile pci_hdr1_t * bridge = (pci_hdr1_t *) dev;
-                    
+                    for (int bar = 0; bar < 2; ++bar) {
+                        bar = decode_bar(conf_dev, &bridge->bar[bar], bar);
+                    }
                 }
             }
         }

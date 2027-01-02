@@ -99,7 +99,7 @@ add_executable(Icarus_kernel
         x64/src/kernel/IO/ACPI/PCIE/core/BAR.c
         x64/src/kernel/IO/ACPI/PCIE/core/BAR.h
         x64/src/kernel/IO/ACPI/PCIE/NVMe/NVMe.c
-        x64/src/kernel/IO/ACPI/PCIE/NVMe/NVMe.h
+        x64/include/kernel/IO/ACPI/PCIE/NVMe/NVMe.h
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include
