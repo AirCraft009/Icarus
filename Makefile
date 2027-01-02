@@ -41,7 +41,8 @@ DISK	   := $(BUILD_DIR)/disk.img
 QEMU_FLAGS := -cdrom $(ISO_FILE) -boot d -m 2048 -machine q35 -no-reboot -no-shutdown \
               -d int -D ./qemu-debug-log \
               -drive file=$(DISK),if=none,id=disk0,format=raw \
-              -device nvme,drive=disk0,serial=1234
+              -device pcie-root-port,id=rp1 \
+              -device nvme,drive=disk0,serial=1234,bus=rp1
 
 NEWLIB_ROOT     ?= $(HOME)/opt/icarus-newlib
 STUBS_DIR       := $(NEWLIB_ROOT)/stubs

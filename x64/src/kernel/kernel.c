@@ -97,15 +97,22 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
 
     create_vga_point();
     keyboard_ps2_init();
-
-    Iprintf("%x PCIE devices: \n", PCIE_DEVICES->dev_count);
-    for (int i = 0; i < PCIE_DEVICES->dev_count; i++) {
-        Iprintf("vendor: (%x), device(%x)\n", PCIE_DEVICES->devices[i].vendor_id, PCIE_DEVICES->devices[i].device_id);
-    }
+    //
+    // Iprintf("%x PCIE devices: \n", PCIE_DEVICES->dev_count);
+    // for (int i = 0; i < PCIE_DEVICES->dev_count; i++) {
+    //     pci_dev_t *dev = &PCIE_DEVICES->devices[i];
+    //     Iprintf("vendor: (%x), device(%x), (%i/%i/%i)\n",
+    //         dev->vendor_id,
+    //         dev->device_id,
+    //         dev->bus,
+    //         dev->dev,
+    //         dev->fn
+    //     );
+    // }
 
     //Iprintf("Keyboard initialized\n");
     __asm__ volatile ("sti");
-    scheduler_start(30);
+    //scheduler_start(30);
 
     //TODO: build a table to hold all important subtables and system_statistics
     while (1)
