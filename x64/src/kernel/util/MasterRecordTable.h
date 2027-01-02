@@ -5,10 +5,10 @@
 #ifndef ICARUS_MASTERRECORDTABLE_H
 #define ICARUS_MASTERRECORDTABLE_H
 #pragma once
-#include "kernel/Drivers/PS2/PS2_Controller.h"
+#include "kernel/IO/PS2/PS2_Controller.h"
 #include "kernel/interrupts/APIC.h"
-#include "kernel/Memory/ACPI/ACPI_helpers.h"
-#include "kernel/Memory/ACPI/MADT.h"
+#include "kernel/IO/ACPI/ACPI_helpers.h"
+#include "kernel/IO/ACPI/MADT.h"
 
 typedef struct MASTER_RECORD_TABLE {
     mcfg MCFG;

@@ -9,7 +9,7 @@
 #include "kernel/interrupts/PIC.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"
-#include "kernel/Memory/ACPI/MADT.h"
+#include "kernel/IO/ACPI/MADT.h"
 #include "kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
 

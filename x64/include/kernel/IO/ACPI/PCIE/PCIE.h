@@ -5,7 +5,7 @@
 #ifndef ICARUS_PCIE_H
 #define ICARUS_PCIE_H
 #pragma once
-#include "ACPI_helpers.h"
+#include "../ACPI_helpers.h"
 
 typedef struct PCIE_DEV_LIST {
     uint32_t dev_count;

@@ -2,12 +2,12 @@
 // Created by cocon on 06.10.2026.
 //
 
-#include "kernel/Memory/ACPI/MADT.h"
+#include "kernel/IO/ACPI/MADT.h"
 
 #include <string.h>
 
 #include "kernel_helper.h"
-#include "kernel/Memory/ACPI/ACPI_helpers.h"
+#include "kernel/IO/ACPI/ACPI_helpers.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"
 #include "kernel/Memory/MMIO.h"

@@ -5,7 +5,7 @@
 #include "kernel/util/shellio.h"
 #include "kernel/Memory/memory_mapping.h"
 
-#include "../../../include/kernel/Memory/ACPI/ACPI.h"
+#include "../../../include/kernel/IO/ACPI/ACPI.h"
 #include <string.h>
 #include "kernel/util/Files/tar.h"
 

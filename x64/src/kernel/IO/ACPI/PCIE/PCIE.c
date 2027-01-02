@@ -2,11 +2,11 @@
 // Created by cocon on 06.10.2026.
 //
 
-#include "kernel/Memory/ACPI/PCIE.h"
+#include "kernel/IO/ACPI/PCIE/PCIE.h"
 
 #include "BAR.h"
-#include "kernel/Memory/ACPI/ACPI_helpers.h"
-#include "kernel/Memory/ACPI/ACPI.h"
+#include "kernel/IO/ACPI/ACPI_helpers.h"
+#include "kernel/IO/ACPI/ACPI.h"
 #include "kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
 #include "kernel_helper.h"

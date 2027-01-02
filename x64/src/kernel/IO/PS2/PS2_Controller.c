@@ -2,13 +2,13 @@
 // Created by cocon on 11.10.2026.
 //
 
-#include "kernel/Drivers/PS2/PS2_Controller.h"
+#include "kernel/IO/PS2/PS2_Controller.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
 #include "kernel_helper.h"
-#include "../../../../include/kernel/Memory/ACPI/ACPI_helpers.h"
+#include "../../../../include/kernel/IO/ACPI/ACPI_helpers.h"
 
 #define PS2_DATA_PORT 0x60
 #define PS2_STATUS_REG 0x64         // on reads

@@ -3,8 +3,8 @@
 //
 #include <stdint.h>
 
-#include "kernel/Drivers/PS2/PS2_Controller.h"
-#include "kernel/Drivers/PS2/PS2_Keyboard.h"
+#include "kernel/IO/PS2/PS2_Controller.h"
+#include "kernel/IO/PS2/PS2_Keyboard.h"
 #include "kernel/interrupts/APIC.h"
 #include "kernel/util/shellio.h"
 #include "kernel/interrupts/ISR.h"
