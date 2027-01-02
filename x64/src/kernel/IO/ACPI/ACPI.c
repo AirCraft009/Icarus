@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "kernel_helper.h"
+#include "../../System/MRT.h"
 #include "kernel/Memory/memory_mapping.h"
 #include "kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
@@ -53,14 +54,17 @@ int handle_table(struct ACPISDTHeader *h) {
         memcpy(&FADT, h, MIN(h->Length, sizeof(struct FADT_TABLE)));
         if (h->Length < sizeof(struct FADT_TABLE)) {FADT.FullLength = 0;}
         else FADT.FullLength = 1;
+        mrt_set_fadt(&FADT);
     }
     else if (!strncmp(h->Signature, "MCFG", 4)) {
         CHECKSUM(&MCFG, h->Length);
         memcpy(&MCFG, h, h->Length);
+        mrt_set_mcfg(&MCFG);
     }
     else if (!strncmp(h->Signature, "APIC", 4)) {
-        CHECKSUM(&MCFG, h->Length);
-        handle_MADT(h);
+        if (handle_MADT(h) != 0)
+            return -1;
+        mrt_set_apic_info(APIC_INFO);
     }
     return 0;
 }

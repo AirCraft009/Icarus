@@ -33,6 +33,6 @@ typedef struct madt_info {
 
 extern madt_info * APIC_INFO;
 
-uint64_t handle_MADT(struct ACPISDTHeader *header);
+int handle_MADT(struct ACPISDTHeader *header);
 
 #endif //ICARUS_MADT_H

@@ -65,10 +65,6 @@ typedef struct {
     ioapic_info apics[];
 } ioapic_descriptor;
 
-extern ioapic_descriptor * ioapic_infos;
-extern void *LAPIC_ADDR;
-extern uint32_t LAPIC_TICKS_PER_MS;
-
 int enable_apic();
 int enable_io_apics();
 void ioapic_route(uintptr_t base, int pin, uint8_t vec, uint8_t apic_id, bool active_low, bool level);

@@ -4,8 +4,8 @@
 
 #ifndef ICARUS_CORE_LOCAL_STORAGE_H
 #define ICARUS_CORE_LOCAL_STORAGE_H
-#pragma once
 #include <stdint.h>
+#include "kernel/Processes/thread.h"
 
 typedef struct LOCAL_CORE_KERNEL_INFORMATION_TABLE {
      uint64_t selfPointer;        // offset 0: address of this structure itself

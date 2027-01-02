@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "kernel/IO/PS2/PS2_Controller.h"
 #include "kernel_helper.h"
+#include "../../System/MRT.h"
 
 #define PS2_DATA_PORT 0x60
 #define PS2_STATUS_REG 0x64         // on reads
@@ -208,11 +209,12 @@ int ps2_controller_init() {
         if (r != 0) port2_ok = 0;
     }
 
-    ps2_info.config = conf_byte;
-    ps2_info.enabled = true;
-    ps2_info.exists = true;
-    ps2_info.is_dual_channel = dual;
+    PS2_info.config = conf_byte;
+    PS2_info.enabled = true;
+    PS2_info.exists = true;
+    PS2_info.is_dual_channel = dual;
 
+    mrt_set_ps2_info(&PS2_info);
     return 0;
 }
 

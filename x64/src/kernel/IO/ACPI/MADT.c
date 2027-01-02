@@ -16,7 +16,7 @@
 madt_info * APIC_INFO;
 
 
-uint64_t handle_MADT(struct ACPISDTHeader *header) {
+int handle_MADT(struct ACPISDTHeader *header) {
     MADT *madt = (MADT *)header;
     uint8_t *base = (uint8_t *)madt;
     uint8_t *end  = base + madt->h.Length;
@@ -52,7 +52,7 @@ uint64_t handle_MADT(struct ACPISDTHeader *header) {
     madt_info *info = (madt_info *)Imalloc(total);
     Iprintf("total: %x\n", total);
     if (!info)
-        return FRAME_ALLOC_FAILED;
+        return -1;
     memset(info, 0, sizeof(total));
 
     uint8_t *cur = (uint8_t *)(info + 1);

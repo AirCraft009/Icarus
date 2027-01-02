@@ -182,8 +182,5 @@ typedef struct {
     uint32_t ACPI_id;
 }__attribute__((packed)) apic_tag_type9;
 
-extern struct ACPI_MCFG MCFG;
-extern struct FADT_TABLE FADT;
-
 
 #endif //ICARUS_ACPI_TABLES_H

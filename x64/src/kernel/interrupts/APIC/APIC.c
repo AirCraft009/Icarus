@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "kernel_helper.h"
+#include "../../System/MRT.h"
 #include "kernel/interrupts/PIC.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"
@@ -163,24 +164,25 @@ uint32_t calibrate_lapic_ticks_per_ms(uint64_t pm_addr, bool is32, bool isMMIO) 
  */
 uint32_t lapic_ticks_per_ms() {
 
+    const struct FADT_TABLE *FADT = mrt_get_fadt();
     // check if the X_PMTimerBlock is accessible
-    if (!FADT.FullLength) {
-        if (FADT.PMTimerBlock == 0)     // check for a null port
+    if (!FADT->FullLength) {
+        if (FADT->PMTimerBlock == 0)     // check for a null port
             return 0;
         //Iprintf("CALIBRATING: IO-PORT(%x) -> ACPIV1, 32BIT: %i\n", FADT.PMTimerBlock, (FADT.Flags >> 8) & 0x1);
-        return calibrate_lapic_ticks_per_ms((uint16_t) FADT.PMTimerBlock, (FADT.Flags >> 8) & 0x1, false);
+        return calibrate_lapic_ticks_per_ms((uint16_t) FADT->PMTimerBlock, (FADT->Flags >> 8) & 0x1, false);
     }
-    if (FADT.X_PMTimerBlock.Address == 0)
+    if (FADT->X_PMTimerBlock.Address == 0)
         return 0;
 
-    GenericAddressStructure x_timer = FADT.X_PMTimerBlock;
+    GenericAddressStructure x_timer = FADT->X_PMTimerBlock;
     if (x_timer.AddressSpace == ADDR_SPACE_IO) {
-        return calibrate_lapic_ticks_per_ms((uint16_t) x_timer.Address,(FADT.Flags >> 8) & 0x1, false);
+        return calibrate_lapic_ticks_per_ms((uint16_t) x_timer.Address,(FADT->Flags >> 8) & 0x1, false);
     }
 
     // MMIO mapped space so (ig we first map)
     map_mmio(x_timer.Address, DEFAULT_PAGE_SIZE, PT_WRITEABLE | PT_CACHE_DISABLED);
-    return calibrate_lapic_ticks_per_ms(MMIO_PHYS_TO_VIRT(x_timer.Address), (FADT.Flags >> 8) & 0x1, true);
+    return calibrate_lapic_ticks_per_ms(MMIO_PHYS_TO_VIRT(x_timer.Address), (FADT->Flags >> 8) & 0x1, true);
 }
 
 
@@ -208,6 +210,8 @@ int enable_apic() {
     LAPIC_TICKS_PER_MS = lapic_ticks_per_ms();
     if (!LAPIC_TICKS_PER_MS)
         return -1;
+
+    mrt_set_lapic_ticks_per_ms(LAPIC_TICKS_PER_MS);
     return 0;
 }
 
@@ -262,5 +266,6 @@ int enable_io_apics() {
         reserve_mem(APIC_INFO->ioapics[i].addr, DEFAULT_PAGE_SIZE);
         info = (ioapic_info *)((uint8_t *) info + info_size);
     }
+    mrt_set_ioapic_infos(ioapic_infos);
     return 0;
 }

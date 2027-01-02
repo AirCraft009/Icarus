@@ -15,7 +15,6 @@ typedef struct PS2_INFO_STRUCT {
     uint8_t config;
 } PS2_info_t;
 
-extern PS2_info_t PS2_info;
 
 int ps2_controller_init();
 int ps2_read_timeout();

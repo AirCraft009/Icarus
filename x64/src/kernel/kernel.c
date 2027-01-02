@@ -24,6 +24,7 @@
 #include "kernel/util/Files/elf.h"
 #include "kernel/util/Files/tar.h"
 #include "syscall/syscall.h"
+#include "System/MRT.h"
 
 extern uint64_t *gdt_descriptor;
 
@@ -85,7 +86,7 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
 
     set_cpu_env();
 
-    Iprintf("Ticks per Ms: (%i)\n", LAPIC_TICKS_PER_MS);
+    Iprintf("Ticks per Ms: (%i)\n", mrt_get_lapic_ticks_per_ms());
     page_in(Kernel_PML4_TABLE, (void *)0xB8000, (void *)0xB8000, DEFAULT_PAGE_SIZE, PT_WRITEABLE | 1 <<PT_USER_ACCESS_SHIFT);
 
 

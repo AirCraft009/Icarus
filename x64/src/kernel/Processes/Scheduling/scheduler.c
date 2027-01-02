@@ -13,6 +13,7 @@
 #include "kernel/Processes/thread.h"
 #include <string.h>
 
+#include "../../System/MRT.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/paging.h"
 #include "kernel/syscall/core_information_table.h"
@@ -195,7 +196,7 @@ void scheduler_init(tcb_t * tcb) {
 void scheduler_start(uint64_t ms_tick) {
     lapic_write(LAPIC_TIMER_INITCNT, 0x0);
     lapic_write(LAPIC_LVT_TIMER, TIMER_INT | LAPIC_TIMER_PERIODIC);
-    lapic_write(LAPIC_TIMER_INITCNT, LAPIC_TICKS_PER_MS * ms_tick);
+    lapic_write(LAPIC_TIMER_INITCNT, mrt_get_lapic_ticks_per_ms() * ms_tick);
 }
 
 

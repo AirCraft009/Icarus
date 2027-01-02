@@ -10,6 +10,7 @@
 #include "kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
 #include "kernel_helper.h"
+#include "../../../../System/MRT.h"
 #include "kernel/Memory/alloc.h"
 #include "kernel/Memory/memory_mapping.h"
 
@@ -23,10 +24,11 @@ uint32_t get_fn_count() {
 
         // modern route
         for (int i = 0; i < MAX_MCFG_ENTRIES; ++i) {
-            if (MCFG.conf_space_addrs[i].conf_base_addr == 0)
+            const struct ACPI_MCFG* mcfg = mrt_get_mcfg();
+            if (mcfg->conf_space_addrs[i].conf_base_addr == 0)
                 continue;
 
-            ECAM *ecam =  &MCFG.conf_space_addrs[i];
+            const ECAM *ecam =  &mcfg->conf_space_addrs[i];
             uint64_t base =  ecam->conf_base_addr;
             uint64_t start_bus = ecam->start_pci;
             //Iprintf("entering at MCFG[%i]; (%x) & (%x)\n", i, ecam->start_pci, ecam->end_pci);
@@ -159,14 +161,15 @@ void bruteforce_bus(uint32_t *ptr, ECAM *ecam, uint64_t base, uint64_t start_bus
  * using either the MCFG table from ACPI or the legacy IO Ports
  */
 int discoverPCIE() {
-    Iprintf("discovering PCIE: (%x)\n", &MCFG);
+    const struct ACPI_MCFG* mcfg = mrt_get_mcfg();
+    Iprintf("discovering PCIE: (%x)\n", &mcfg);
 
     uint32_t f_count = get_fn_count();
     PCIE_DEVICES = Imalloc(sizeof(pcie_dev_list_t) + sizeof(pci_dev_t) * f_count);
     PCIE_DEVICES->dev_count = f_count;
 
     // no MCFG table found, so read w/ the old regs
-    if (MCFG.h.Signature[0] == '\0') {
+    if (mcfg->h.Signature[0] == '\0') {
         Iprintf("reading via legacy IO ports\n");
         return -1;
     }
@@ -178,10 +181,10 @@ int discoverPCIE() {
     // brute force w/ ecam firmware / bios should've alr defined all
     uint32_t ptr = 0;
     for (int i = 0; i < MAX_MCFG_ENTRIES; ++i) {
-        if (MCFG.conf_space_addrs[i].conf_base_addr == 0)
+        if (mcfg->conf_space_addrs[i].conf_base_addr == 0)
             continue;
 
-        ECAM *ecam =  &MCFG.conf_space_addrs[i];
+        ECAM *ecam =  &mcfg->conf_space_addrs[i];
         uint64_t base =  ecam->conf_base_addr;
         uint64_t start_bus = ecam->start_pci;
         //Iprintf("entering at MCFG[%i]; (%x) & (%x)\n", i, ecam->start_pci, ecam->end_pci);

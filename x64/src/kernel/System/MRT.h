@@ -11,6 +11,17 @@
 #include "kernel/IO/PS2/PS2_Controller.h"
 #include "kernel/syscall/core_information_table.h"
 
+
+/**
+ * Master Record Table
+ *
+ * keeps record of all important system details
+ * - ACPI
+ * - (INITRAMFS) TAR
+ * - General System Info
+ * - PCIE
+ * - PS2
+ */
 typedef struct MASTER_RECORD_TABLE {
     //ACPI
     struct ACPI_MCFG MCFG;
@@ -41,7 +52,7 @@ typedef struct MASTER_RECORD_TABLE {
 } mrt_t;
 
 
-//exports generated w/ AI 
+//exports generated w/ AI
 /* ACPI */
 const struct ACPI_MCFG *mrt_get_mcfg(void);
 void mrt_set_mcfg(const struct ACPI_MCFG *mcfg);

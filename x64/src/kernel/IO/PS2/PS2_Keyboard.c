@@ -7,6 +7,7 @@
 #include "kernel/IO/PS2/PS2_Controller.h"
 #include "kernel/interrupts/APIC.h"
 #include "./PS2_Scancode.h"
+#include "../../System/MRT.h"
 #include "kernel/util/shellio.h"
 
 typedef struct {
@@ -70,7 +71,7 @@ char kbd_translate(uint8_t sc) {
 
 void keyboard_ps2_init() {
     ioapic_route(
-        ioapic_infos->apics[0].base_address,
+        mrt_get_ioapic_infos()->apics[0].base_address,
         1,
         33,
         0,
