@@ -1,12 +1,12 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "kernel_helper.h"
 #include "page_definitions.h"
 #include "kernel/GDT/gdt.h"
 #include "kernel/interrupts/APIC.h"
 #include "kernel/interrupts/IDT.h"
-#include <string.h>
 #include "kernel/util/shellio.h"
 #include "kernel/Memory/memory_mapping.h"
 #include "kernel/Datapoints/Datapoint.h"
@@ -19,6 +19,7 @@
 #include "kernel/Memory/paging.h"
 #include "kernel/IO/ACPI/PCIE/PCIE.h"
 #include "kernel/Processes/Process.h"
+#include "kernel/Processes/Scheduling/scheduler.h"
 #include "kernel/System/system.h"
 #include "kernel/util/Files/elf.h"
 #include "kernel/util/Files/tar.h"
@@ -103,8 +104,8 @@ void kmain(uint32_t magic, struct multiboot_info *mboot) {
     }
 
     //Iprintf("Keyboard initialized\n");
-    //__asm__ volatile ("sti");
-    //scheduler_start(30);
+    __asm__ volatile ("sti");
+    scheduler_start(30);
 
     //TODO: build a table to hold all important subtables and system_statistics
     while (1)

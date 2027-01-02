@@ -35,7 +35,7 @@ int syscall_init() {
     wrmsr(MSR_STAR, STAR_VALUE);     // cs selector = 0x8; ss = 0x10;
     wrmsr(MSR_LSTAR, (uint64_t) syscall_entry);                                  // entry point for the syscall
     wrmsr(MSR_FMASK, SYSCALL_RFLAGS_MASK);  // TF (0x100) | IF (0x200) | DF (0x400)    disable IF flags so that syscall isn't interrupted
-    wrmsr(MSR_GSBASE, INITIAL_USER_GS_BASE);                                 // GSBASE for the usr can be 0 on init per core
+    wrmsr(MSR_GSBASE, 0x1);                                 // GSBASE for the usr can be 0 on init per core
 
     //KERNEL GSBASE
     // has scratch space & holds kernel rsp and usr rsp on syscall

@@ -78,6 +78,12 @@ static __inline uintptr_t read_gs(void){
     return value;
 }
 
+static __inline uint32_t read_cs(void) {
+    uint32_t value;
+    __asm__ volatile ("mov %%cs , %0" : "=r"(value));
+    return value;
+}
+
 static __inline void pci_set_index(uint32_t index){
     __asm__ volatile ("outl %0, %1"
                       :

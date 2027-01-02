@@ -62,7 +62,12 @@ void context_switch(tcb_t *next_tcb, struct interrupt_frame *frame, INTERRUPT_SR
         thread_new_init(next_tcb);
     }
 
-    next_tcb->swapgs = frame->cpu_regs.cs != next_tcb->registers.psp.cs;
+    //switch to KERNEL CS since current thread in gs needs to be modified
+    uint32_t cs = frame->cpu_regs.cs;
+    if (cs == USER_CS)
+        __asm __volatile ("swapgs");
+
+    next_tcb->swapgs = next_tcb->registers.psp.cs != KERNEL_CS;
 
     //TODO: expand for other sources
     switch (src) {
@@ -188,7 +193,6 @@ void scheduler_init(tcb_t * tcb) {
  * starts running the Scheduler with a 'ms_tick' length interval
  */
 void scheduler_start(uint64_t ms_tick) {
-
     lapic_write(LAPIC_TIMER_INITCNT, 0x0);
     lapic_write(LAPIC_LVT_TIMER, TIMER_INT | LAPIC_TIMER_PERIODIC);
     lapic_write(LAPIC_TIMER_INITCNT, LAPIC_TICKS_PER_MS * ms_tick);

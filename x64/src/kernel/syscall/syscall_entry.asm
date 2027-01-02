@@ -7,7 +7,7 @@ VGA_1            equ 0xFFFFFFFF800B8000
 
 syscall_entry:
     ; stop interrupts during critical section
-    swapgs
+    swapgs      ; 0xffffffff801100f0
     mov [gs:user_rsp_scratch], rsp
     mov rsp, [gs:kernel_rsp]
 

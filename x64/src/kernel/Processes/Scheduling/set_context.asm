@@ -49,7 +49,7 @@ _switch_threads:
 
     cmp byte [rdi + swapgs_flag_offset], 1
     jne .swapgs_end
-    swapgs
+    swapgs              ; ffffffff8010dab7
 
     .swapgs_end:
 
