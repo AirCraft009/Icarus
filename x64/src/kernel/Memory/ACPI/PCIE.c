@@ -123,7 +123,7 @@ int discoverPCIE() {
                     conf_dev->dev = dev_n;
                     conf_dev->fn = functions;
                     conf_dev->vendor_id = vendor;
-                    conf_dev->device_id = dev->vendor_id;
+                    conf_dev->device_id = dev->device_id;
                     conf_dev->subclass = dev->subclass;
                     conf_dev->header_type = type;
 
