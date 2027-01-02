@@ -80,28 +80,26 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
         }
 
 
-        const uint8_t *source = (const uint8_t *) elf_file + p_headers[i].p_offset;
-        size_t file_bytes_left = p_headers[i].p_filesz;
-        size_t destination_offset = offset_in_page;   // only non-zero for the first frame
+        const uint8_t *segment_data = (const uint8_t *) elf_file + p_headers[i].p_offset;
+        size_t file_size = p_headers[i].p_filesz;
+        size_t page_count = sp->page_count;   // sp is gone once frame 0 is cleared
 
-        Iprintf("segments: %x size: %x\n", segment_pages, p_headers[i].p_memsz);
-        //Iprintf("is mapped %x\n", test_walk_table((page_map_l4_entry *) KERNEL_PHYS_TO_VIRT(read_cr3()), KERNEL_PHYS_TO_VIRT(0x1000)));
-        for (size_t page_index = 0; page_index < sp->page_count; page_index++) {
+        // order: 1, 2, ..., page_count - 1, 0
+        for (size_t step = 1; step <= page_count; step++) {
+            size_t page_index = step % page_count;
+            size_t destination_offset = (page_index == 0) ? offset_in_page : 0;
+            size_t file_position = (page_index == 0) ? 0 : page_index * DEFAULT_PAGE_SIZE - offset_in_page;
+
             uint8_t *frame = (uint8_t *) KERNEL_PHYS_TO_VIRT(sp->page_addr[page_index]);
-            Iprintf("frame_: %x\n", sp->page_addr[page_index]);
             memset(frame, 0, DEFAULT_PAGE_SIZE);      // also covers .bss
 
-            if (file_bytes_left > 0) {
+            if (file_position < file_size) {
                 size_t chunk_size = DEFAULT_PAGE_SIZE - destination_offset;
-                if (chunk_size > file_bytes_left) {
-                    chunk_size = file_bytes_left;
+                if (chunk_size > file_size - file_position) {
+                    chunk_size = file_size - file_position;
                 }
 
-                memcpy(frame + destination_offset, source, chunk_size);
-
-                source += chunk_size;
-                file_bytes_left -= chunk_size;
-                destination_offset = 0;
+                memcpy(frame + destination_offset, segment_data + file_position, chunk_size);
             }
         }
     }
