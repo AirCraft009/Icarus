@@ -2,7 +2,7 @@
 // Created by cocon on 31.12.2026.
 //
 
-#include "BAR.h"
+#include "../BAR.h"
 
 uint64_t get_BAR_size(volatile uint32_t * bar) {
     uint32_t original_low = bar[0];

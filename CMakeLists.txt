@@ -46,7 +46,7 @@ add_executable(Icarus_kernel
         x64/include/kernel/util/cpuid_helpers.h
         x64/src/kernel/interrupts/APIC/PIC.c
         x64/include/kernel/interrupts/PIC.h
-        x64/src/kernel/IO/ACPI/PCIE/PCIE.c
+        x64/src/kernel/IO/ACPI/PCIE/core/PCIE.c
         x64/include/kernel/IO/ACPI/PCIE/PCIE.h
         x64/src/kernel/IO/ACPI/MADT.c
         x64/include/kernel/IO/ACPI/MADT.h
@@ -96,8 +96,8 @@ add_executable(Icarus_kernel
         x64/src/icarus-libc/kernel_mem.c
         x64/include/kernel/util/kernel_mem.h
         x64/src/kernel/System/system.c
-        x64/src/kernel/IO/ACPI/PCIE/BAR.c
-        x64/src/kernel/IO/ACPI/PCIE/BAR.h
+        x64/src/kernel/IO/ACPI/PCIE/core/BAR.c
+        x64/src/kernel/IO/ACPI/PCIE/core/BAR.h
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include

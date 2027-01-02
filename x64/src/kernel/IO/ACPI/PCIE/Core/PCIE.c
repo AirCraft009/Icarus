@@ -121,7 +121,7 @@ int discoverPCIE() {
                     pci_dev_t * conf_dev = &PCIE_DEVICES->devices[ptr++];
                     conf_dev->bus = bus;
                     conf_dev->dev = dev_n;
-                    conf_dev->fn = functions;
+                    conf_dev->fn = fn;
                     conf_dev->vendor_id = vendor;
                     conf_dev->device_id = dev->device_id;
                     conf_dev->subclass = dev->subclass;
