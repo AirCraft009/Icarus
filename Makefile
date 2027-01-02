@@ -37,8 +37,11 @@ OBJECT_DIR := $(BUILD_DIR)/obj
 KERNEL_ELF := $(BUILD_DIR)/Icarus_kernel.elf
 ISO_DIR    := $(BUILD_DIR)/iso
 ISO_FILE   := $(BUILD_DIR)/icarus.iso
+DISK	   := $(BUILD_DIR)/disk.img
 QEMU_FLAGS := -cdrom $(ISO_FILE) -boot d -m 2048 -machine q35 -no-reboot -no-shutdown \
-              -d int -D ./qemu-debug-log
+              -d int -D ./qemu-debug-log \
+              -drive file=$(DISK),if=none,id=disk0,format=raw \
+              -device nvme,drive=disk0,serial=1234
 
 NEWLIB_ROOT     ?= $(HOME)/opt/icarus-newlib
 STUBS_DIR       := $(NEWLIB_ROOT)/stubs
@@ -95,10 +98,10 @@ icarus_full_iso: icarus_stage icarus_user
 icarus_clean:
 	rm -rf $(BUILD_DIR)
 
-icarus_qemu:
+icarus_qemu: $(DISK)
 	$(QEMU) $(QEMU_FLAGS)
 
-icarus_qemu_debug:
+icarus_qemu_debug: $(DISK)
 	$(QEMU) $(QEMU_FLAGS) -s -S
 
 # Separate make calls keep this order, even with -j.
@@ -133,6 +136,9 @@ icarus_user:
 		echo "CC  $$source_file"; \
 		$(ICARUS_CC) -static "$$source_file" -o "$$binary_file"; \
 	done
+
+$(DISK):
+	qemu-img create -f raw $(DISK) 64M
 
 $(KERNEL_ELF): $(KERNEL_OBJECTS) $(LINKER_SCRIPT) Makefile
 	$(if $(KERNEL_SOURCES),,$(error no .c, .S or .asm files found in $(KERNEL_DIR)))
