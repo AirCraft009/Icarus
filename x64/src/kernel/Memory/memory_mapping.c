@@ -121,7 +121,5 @@ int page_in_regions(mem_map *mmap, page_map_l4_entry * pml4) {
             addr += HUGE_PS;
         }
     }
-
-    Iprintf("is walkable %x\n", test_walk_table(pml4, KERNEL_PHYS_TO_VIRT(0x1000)));
     return 0;
 }

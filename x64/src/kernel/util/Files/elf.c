@@ -67,7 +67,6 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
 
         // TODO: replace with mapping functions from Process.h
         for (uint64_t j = 0; j < sp->page_count; j ++) {
-            Iprintf("frame_: %x\n", sp->page_addr[j]);
             if (page_in
                 (
                     (void *) KERNEL_PHYS_TO_VIRT(pcb->head_thread->page_table),
