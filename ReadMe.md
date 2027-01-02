@@ -34,12 +34,9 @@ export PATH="$PREFIX/bin:$PATH"
 then
 - source (path to)icarus-shell.env
 
-### Building libc
-
-- run ``make && make install``
 
 
-## dependencies
+## Dependencies
 
 - CMake
 - grub-mkrescue
@@ -49,6 +46,12 @@ then
 - gcc
 - sudo apt install --reinstall grub-pc-bin
 
+## Qemu execution
+
+```shell
+make icarus_run
+```
+
 ## Credits
 
 ### Framebuffer fonts
@@ -56,6 +59,3 @@ then
 
 ### GOATED SERIES
 - https://www.youtube.com/watch?v=ADHfYnzjrkw&list=PLBTQvUDSl81dTG_5Uk2mycxZihfeAYTRm
-
-## Usage (linux)
-run `./build.sh`
