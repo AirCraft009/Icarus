@@ -83,7 +83,7 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
         size_t file_size = p_headers[i].p_filesz;
         size_t page_count = sp->page_count;   // sp is gone once frame 0 is cleared
 
-        // order: 1, 2, ..., page_count - 1, 0
+        //start at 1 since 0 holds the struct page
         for (size_t step = 1; step <= page_count; step++) {
             size_t page_index = step % page_count;
             size_t destination_offset = (page_index == 0) ? offset_in_page : 0;

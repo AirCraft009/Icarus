@@ -118,7 +118,7 @@ int discoverPCIE() {
                     if (vendor == 0xFFFF)
                         continue;       // no device here
 
-                    pci_dev_t * conf_dev = &PCIE_DEVICES->devices[ptr];
+                    pci_dev_t * conf_dev = &PCIE_DEVICES->devices[ptr++];
                     conf_dev->bus = bus;
                     conf_dev->dev = dev_n;
                     conf_dev->fn = functions;
