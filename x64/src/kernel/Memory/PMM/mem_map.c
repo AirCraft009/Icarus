@@ -47,7 +47,7 @@ void memmap_register_region(mem_map *mmap, uint64_t start, uint64_t end) {
 
     if (mmap->region_count == 0) {
         mmap->regions[mmap->region_count].bitmap_start_addr = 0;
-    }else {
+    } else {
         mem_region prev_region = mmap->regions[mmap->region_count - 1];
         // make sure the 64bit padding is taken into account
         mmap->regions[mmap->region_count].bitmap_start_addr = prev_region.bitmap_start_addr + prev_region.qword_count * 64;

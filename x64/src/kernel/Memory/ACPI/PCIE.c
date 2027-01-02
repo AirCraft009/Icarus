@@ -2,12 +2,12 @@
 // Created by cocon on 06.10.2026.
 //
 
-#include "../../../../include/kernel/Memory/ACPI/PCIE.h"
+#include "kernel/Memory/ACPI/PCIE.h"
 
 #include "BAR.h"
-#include "kernel/Memory/DMA/ACPI_helpers.h"
-#include "../../../../include/kernel/Memory/ACPI/ACPI.h"
-#include "../../../../include/kernel/Memory/MMIO.h"
+#include "kernel/Memory/ACPI/ACPI_helpers.h"
+#include "kernel/Memory/ACPI/ACPI.h"
+#include "kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
 #include "kernel_helper.h"
 #include "kernel/Memory/alloc.h"

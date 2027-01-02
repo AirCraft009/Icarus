@@ -67,6 +67,7 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
 
         // TODO: replace with mapping functions from Process.h
         for (uint64_t j = 0; j < sp->page_count; j ++) {
+            Iprintf("frame_: %x\n", sp->page_addr[j]);
             if (page_in
                 (
                     (void *) KERNEL_PHYS_TO_VIRT(pcb->head_thread->page_table),
@@ -84,9 +85,10 @@ pcb_t * elf_base(elf_header_t *elf_file, pcb_t *pcb) {
         size_t destination_offset = offset_in_page;   // only non-zero for the first frame
 
         Iprintf("segments: %x size: %x\n", segment_pages, p_headers[i].p_memsz);
+        //Iprintf("is mapped %x\n", test_walk_table((page_map_l4_entry *) KERNEL_PHYS_TO_VIRT(read_cr3()), KERNEL_PHYS_TO_VIRT(0x1000)));
         for (size_t page_index = 0; page_index < sp->page_count; page_index++) {
-            Iprintf("what?\n");
             uint8_t *frame = (uint8_t *) KERNEL_PHYS_TO_VIRT(sp->page_addr[page_index]);
+            Iprintf("frame_: %x\n", sp->page_addr[page_index]);
             memset(frame, 0, DEFAULT_PAGE_SIZE);      // also covers .bss
 
             if (file_bytes_left > 0) {

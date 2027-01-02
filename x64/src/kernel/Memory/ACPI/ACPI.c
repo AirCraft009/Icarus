@@ -2,17 +2,17 @@
 // Created by cocon on 02.10.2026.
 //
 
-#include "kernel/Memory/DMA/ACPI.h"
+#include "kernel/Memory/ACPI/ACPI.h"
 
 #include <string.h>
 
 #include "kernel_helper.h"
 #include "kernel/Memory/memory_mapping.h"
-#include "kernel/Memory/DMA/MMIO.h"
+#include "kernel/Memory/MMIO.h"
 #include "kernel/util/shellio.h"
-#include "kernel/Memory/DMA/ACPI_helpers.h"
-#include "kernel/Memory/DMA/MADT.h"
-#include "kernel/Memory/DMA/PCIE.h"
+#include "kernel/Memory/ACPI/ACPI_helpers.h"
+#include "kernel/Memory/ACPI/MADT.h"
+#include "kernel/Memory/ACPI/PCIE.h"
 
 // GOLD!!! https://www.singlix.com/trdos/archive/OSDev_Wiki/RSDP.pdf
 
