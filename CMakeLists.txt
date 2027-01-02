@@ -64,8 +64,6 @@ add_executable(Icarus_kernel
         x64/include/kernel/Memory/paging.h
         x64/include/kernel/interrupts/ISR.h
         x64/src/kernel/Processes/Scheduling/set_context.asm
-        x64/src/kernel/util/MasterRecordTable.c
-        x64/src/kernel/util/MasterRecordTable.h
         x64/src/kernel/Processes/Process.c
         x64/include/kernel/Processes/Process.h
         x64/src/kernel/syscall/syscall.c
@@ -100,6 +98,10 @@ add_executable(Icarus_kernel
         x64/src/kernel/IO/ACPI/PCIE/core/BAR.h
         x64/src/kernel/IO/ACPI/PCIE/NVMe/NVMe.c
         x64/include/kernel/IO/ACPI/PCIE/NVMe/NVMe.h
+        x64/src/kernel/IO/BlockDev/block_devices.c
+        x64/include/kernel/IO/BlockDev/block_devices.h
+        x64/src/kernel/System/MRT.c
+        x64/src/kernel/System/MRT.h
 )
 
 target_include_directories(Icarus_kernel PRIVATE x64/include
